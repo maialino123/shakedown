@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://maialino123.github.io/shakedown/
+    about: Installation, commands and how a run works; check here before opening an issue.
