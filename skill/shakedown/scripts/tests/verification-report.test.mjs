@@ -1,0 +1,45 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, writeFileSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { validateReport } from '../validate-report.mjs';
+
+test('verification results validate findings and render inert literals', t => {
+  const dir=mkdtempSync(join(tmpdir(),'tp-verify-')); t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const viewport={width:800,height:600}, checklist=[{id:'C1',description:'Check'}];
+  const finding={id:'F1',check_id:'C1',title:'Defect',certainty:'Confirmed',investigation_class:'confirmed defect',check_status:'failed',expected:{description:'Works',source:'requirements',quote:'Works'},observed:'Broken',actions:['Open'],revision:'abc',url:'http://localhost',state:'ready',viewport,evidence:['e.txt'],quantitative:false,measurements:[]};
+  const report={schema_version:4,run_id:'r',operation:'pr',context:'context.json',revision:'abc',target_kind:'app',environment:'local',identity:'tester',auth:{mode:'none',auth_in_scope:false,environment_class:'local',note:'public'},checklist,viewports:[viewport],coverage:[{check_id:'C1',viewport,status:'failed',evidence:['e.txt']}],status:'failed',findings:[finding],added_exploration:[],blockers:[],cleanup:'closed'};
+  for(const [name,value] of [['context.json',{schema_version:4,head:'abc'}],['scope-lock.json',{checklist,viewports:[viewport]}]]) writeFileSync(join(dir,name),JSON.stringify(value));
+  writeFileSync(join(dir,'e.txt'),'observed'); writeFileSync(join(dir,'image.png'),'image');
+  const verifier={preset:'economy',tier:'strong',requested_model:null,effective_model:null,agent:null,mechanism:'main',note:'self-verified (no independent verifier)'};
+  const result={finding_id:'F1',verdict:'upheld',reason:'Observed | `broken` @user',evidence_refs:['e.txt']};
+  report.verification={verifier,results:[result]}; assert.deepEqual(validateReport(report,dir),[]);
+  const file=join(dir,'report.json'),out=join(dir,'report.md'); writeFileSync(file,JSON.stringify(report));
+  const rendered=spawnSync(process.execPath,[resolve('skill/shakedown/scripts/render-report.mjs'),'--report',file,'--out',out],{encoding:'utf8'}); assert.equal(rendered.status,0,rendered.stderr);
+  const text=readFileSync(out,'utf8'); const verification=text.split('## Verification\n')[1]; assert.ok(verification); assert.ok(verification.includes('| `F1` | `upheld` | ``Observed \\| `broken` @user`` | `e.txt` |'));
+  const accepted_at='2026-11-30T12:00:00Z';
+  writeFileSync(join(dir,'scope-lock.json'),JSON.stringify({checklist,viewports:[viewport],accepted_at,budget_seconds:60}));
+  report.schema_version=5;
+  report.budget={budget_seconds:60,lock_at:accepted_at,stop_at:'2026-11-30T12:00:30Z',elapsed_seconds:30,stop_reason:'complete'};
+  report.delegation={tester:{requested_model:null,effective_model:null,agent:null,mechanism:'main',note:'main fallback'}};
+  report.added_exploration=[{description:'Observed',url:'http://localhost',viewport,state:'ready',evidence:['e.txt'],provenance:'unknown'}];
+  assert.deepEqual(validateReport(report,dir),[]);
+  writeFileSync(file,JSON.stringify(report));
+  const renderedV5=spawnSync(process.execPath,[resolve('skill/shakedown/scripts/render-report.mjs'),'--report',file,'--out',out],{encoding:'utf8'});
+  assert.equal(renderedV5.status,0,renderedV5.stderr);
+  const textV5=readFileSync(out,'utf8'); assert.match(textV5,/## Delegation/); assert.match(textV5,/## Verification/); assert.match(textV5,/## Added exploration/);
+  report.schema_version=4; delete report.budget; delete report.delegation; report.added_exploration=[];
+  writeFileSync(join(dir,'scope-lock.json'),JSON.stringify({checklist,viewports:[viewport]}));
+  report.verification.results=[]; finding.certainty='Suspected'; finding.investigation_class='semantic hypothesis'; assert.ok(validateReport(report,dir).some(e=>e.path==='/verification/results')); finding.certainty='Confirmed'; finding.investigation_class='confirmed defect'; report.verification.results=[result];
+  report.verification.results=[result,{...result,finding_id:'missing'}]; assert.ok(validateReport(report,dir).some(e=>e.path==='/verification/results/1/finding_id' && e.message==='must reference an existing finding')); report.verification.results=[result];
+  result.verdict='rejected'; assert.notDeepEqual(validateReport(report,dir),[]);
+  result.verdict='upheld'; for (const refs of [[],['image.png']]) { result.evidence_refs=refs; assert.ok(validateReport(report,dir).some(e=>e.path==='/verification/results/0/evidence_refs')); }
+  result.evidence_refs=['e.txt']; finding.evidence=['image.png']; assert.ok(validateReport(report,dir).some(e=>e.path==='/verification/results/0/verdict')); finding.evidence=['e.txt'];
+  writeFileSync(join(dir,'unknown.tiff'),'unknown'); finding.evidence=['unknown.tiff']; result.evidence_refs=['unknown.tiff']; assert.notDeepEqual(validateReport(report,dir),[]); finding.evidence=['e.txt']; result.evidence_refs=['e.txt'];
+  symlinkSync('image.png',join(dir,'disguised.json'));
+  finding.evidence=['disguised.json']; result.evidence_refs=['e.txt']; assert.ok(validateReport(report,dir).some(e=>e.path==='/verification/results/0/verdict'));
+  finding.evidence=['e.txt']; result.evidence_refs=['disguised.json']; assert.ok(validateReport(report,dir).some(e=>e.path==='/verification/results/0/evidence_refs')); result.evidence_refs=['e.txt'];
+  finding.certainty='Suspected'; finding.investigation_class='semantic hypothesis'; result.verdict='downgrade-to-Suspected'; assert.deepEqual(validateReport(report,dir),[]);
+});

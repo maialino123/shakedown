@@ -1,0 +1,384 @@
+/* Northwind Billing demo styles. System fonts only; no external resources. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  background: #f5f7fa;
+  color: #1f2933;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 24px;
+  background: #ffffff;
+  border-bottom: 1px solid #d8dee6;
+}
+
+.site-header h1 {
+  font-size: 18px;
+}
+
+.site-nav {
+  display: flex;
+  gap: 16px;
+}
+
+.site-nav a {
+  color: #1d4ed8;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 332px;
+  gap: 24px;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.stack {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+
+.card {
+  background: #ffffff;
+  border: 1px solid #d8dee6;
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.card h2 {
+  font-size: 16px;
+  margin-bottom: 10px;
+}
+
+/* Hero with a gradient backdrop and a purely decorative ring behind the text. */
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: 24px;
+  color: #ffffff;
+  border: 0;
+  background: linear-gradient(135deg, #1e3a8a, #0f766e);
+}
+
+.hero > :not(.decor) {
+  position: relative;
+  z-index: 1;
+}
+
+.hero h2 {
+  font-size: 15px;
+  font-weight: 400;
+  margin-bottom: 6px;
+}
+
+.balance {
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.decor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  pointer-events: none;
+}
+
+/* Filters */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.chip-btn {
+  border: 1px solid #b6c0cc;
+  background: #ffffff;
+  color: #1f2933;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.chip-btn[aria-pressed="true"] {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #ffffff;
+}
+
+/* Invoice list */
+.invoice-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.invoice {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  gap: 4px 12px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid #e3e8ee;
+  border-radius: 6px;
+}
+
+.invoice-ref {
+  width: 160px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 700;
+}
+
+.invoice-amount {
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+.invoice-amount[data-align="end"] {
+  text-align: right;
+}
+
+.invoice-customer {
+  color: #3e4c59;
+  font-size: 14px;
+}
+
+.invoice-status {
+  justify-self: start;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+}
+
+.invoice-status[data-tone="paid"] {
+  background: #dcfce7;
+  color: #14532d;
+}
+
+.invoice-status[data-tone="overdue"] {
+  background: #fde8e8;
+  color: #8a1c1c;
+}
+
+.invoice-actions {
+  grid-column: 1 / -1;
+}
+
+.link-btn,
+.primary-btn {
+  font: inherit;
+  cursor: pointer;
+  border-radius: 6px;
+  padding: 6px 12px;
+}
+
+.link-btn {
+  border: 1px solid #b6c0cc;
+  background: #ffffff;
+  color: #1d4ed8;
+}
+
+.primary-btn {
+  border: 1px solid #1d4ed8;
+  background: #1d4ed8;
+  color: #ffffff;
+}
+
+.note {
+  margin-top: 12px;
+  font-size: 13px;
+}
+
+#help-note {
+  color: #c4c4c4;
+}
+
+.empty-state {
+  padding: 16px;
+  border: 1px dashed #b6c0cc;
+  border-radius: 6px;
+  text-align: center;
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+}
+
+.panel {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid #c7d2fe;
+  background: #eef2ff;
+  border-radius: 6px;
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+.banner {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid #f5b5b5;
+  background: #fff5f5;
+  color: #7a1a1a;
+  border-radius: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.status-line .link-btn {
+  margin-right: 8px;
+}
+
+.status-line {
+  margin-top: 10px;
+  font-size: 14px;
+  color: #3e4c59;
+}
+
+/* Plan usage: fixed-size strip inside the side card. */
+.usage {
+  width: 300px;
+  background: #eef2f7;
+  outline: 1px solid #cbd2dc;
+  border-radius: 6px;
+}
+
+.usage-track {
+  display: flex;
+  gap: 8px;
+  width: 300px;
+  padding: 10px;
+  background: #dbe7f5;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.usage-track[data-size="roomy"] {
+  width: 380px;
+}
+
+.usage-track span {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* Call-to-action with a small promo chip placed by fixed coordinates. */
+.cta-area {
+  position: relative;
+  width: 200px;
+  height: 56px;
+  margin-top: 14px;
+}
+
+.cta-area .primary-btn {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 120px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px;
+}
+
+.promo-chip {
+  position: absolute;
+  left: 100px;
+  top: 20px;
+  z-index: 2;
+  width: 60px;
+  height: 28px;
+  line-height: 26px;
+  text-align: center;
+  border-radius: 14px;
+  border: 1px solid #b45309;
+  background: #fef3c7;
+  color: #78350f;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.promo-chip[data-slot="beside"] {
+  left: 130px;
+  top: 6px;
+}
+
+/* Payout references */
+code {
+  font-family: Menlo, Consolas, monospace;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+.payouts p + p {
+  margin-top: 8px;
+}
+
+.site-footer {
+  max-width: 1100px;
+  margin: 0 auto 24px;
+  padding: 12px 24px;
+  background: #ffffff;
+  border-top: 1px solid #d8dee6;
+}
+
+#footer-note {
+  color: #6b7280;
+  font-size: 13px;
+}
+
+@media (max-width: 720px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+  }
+
+  .site-header {
+    padding: 12px 16px;
+  }
+
+  .site-footer {
+    padding: 12px 16px;
+  }
+}

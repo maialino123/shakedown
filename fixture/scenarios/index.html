@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Expense requests</title><link rel="stylesheet" href="/scenarios/styles.css"><script src="/scenarios/app.js" defer></script></head>
+<body><main><header><p class="eyebrow">WORKSPACE / REQUESTS</p><h1>Expense requests</h1><p>Prepare and review a local request.</p></header>
+<label>Current role <select id="role"><option value="editor">Editor</option><option value="viewer">Viewer</option></select></label>
+<p id="notice" role="status"></p>
+<section id="details"><h2>Request details</h2><form id="form" novalidate><label>Description <input id="description" autocomplete="off"></label><label>Amount <input id="amount" type="number" min="0.01" max="10000" step="0.01"></label><p id="error" role="alert"></p><button id="next" type="submit">Next</button></form><button id="direct" type="button" class="secondary">Review request</button></section>
+<section id="review" hidden><h2>Review request</h2><p id="review-details"></p><label class="check"><input type="checkbox" id="failure"> Simulate failure</label><p id="status" role="status"></p><button id="back" type="button" class="secondary">Back</button> <button id="confirm" type="button">Confirm</button> <button id="retry" type="button" hidden>Retry</button></section>
+<section id="done" hidden><h2>Request complete</h2><p id="confirmation"></p><button id="new" type="button">New request</button></section>
+<section><h2>Records</h2><p id="count">0 records</p><ul id="records"></ul><div class="pagination"><button id="page-prev" type="button">Previous</button><span id="page"></span><button id="page-next" type="button">Next page</button></div></section></main></body></html>

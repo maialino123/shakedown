@@ -1,0 +1,238 @@
+{
+  "evaluator_only": true,
+  "notice": "EVALUATOR-ONLY. Never place this file, its control IDs or its notes in an agent, tester or charter context. It records the controlled facts of the fixture for the mechanical rendered gate (render.mjs). It proves fixture instrumentation, not detector accuracy.",
+  "version": 1,
+  "viewports": [
+    { "name": "1280x800", "width": 1280, "height": 800 },
+    { "name": "390x844", "width": 390, "height": 844 }
+  ],
+  "pages": {
+    "seeded": { "route": "/", "title": "Shakedown Fixture", "screenshot": "seeded-{viewport}.png" },
+    "clean": { "route": "/clean.html", "title": "Shakedown Clean", "screenshot": "clean-{viewport}.png" }
+  },
+  "patterns": {
+    "unlinked_hex": { "source": "0x[0-9a-fA-F]{40}", "flags": "g", "exclude_links": true },
+    "technical_error": { "source": "\\b(?:TypeError|ReferenceError|RangeError|SyntaxError|Uncaught)\\b[^.]*", "flags": "g", "exclude_links": false },
+    "malformed_number": { "source": "NaN|\\bundefined\\b|\\d+\\.\\d+\\.\\d+", "flags": "g", "exclude_links": false }
+  },
+  "controls": [
+    {
+      "id": "ctl-overflow-pos", "family": "horizontal-overflow", "role": "positive", "page": "seeded",
+      "selector": "#plan-usage",
+      "note": "Usage strip is 380px wide inside a 300px container; 80px spills out of the card.",
+      "checks": [{ "measure": "overflow_px", "comparator": "within", "value": 80, "tolerance": 1 }]
+    },
+    {
+      "id": "ctl-overflow-neg", "family": "horizontal-overflow", "role": "negative", "page": "clean",
+      "selector": "#plan-usage",
+      "note": "Usage strip fits its container exactly.",
+      "checks": [{ "measure": "overflow_px", "comparator": "within", "value": 0, "tolerance": 1 }]
+    },
+    {
+      "id": "ctl-overlap-pos", "family": "element-overlap", "role": "positive", "page": "seeded",
+      "selector": "#upgrade-btn", "other_selector": "#promo-chip",
+      "note": "Promo chip covers a 20x20 corner of the Upgrade button, including the end of its label.",
+      "checks": [{ "measure": "intersection_area", "comparator": "within", "value": 400, "tolerance": 1 }]
+    },
+    {
+      "id": "ctl-overlap-neg", "family": "element-overlap", "role": "negative", "page": "clean",
+      "selector": "#upgrade-btn", "other_selector": "#promo-chip",
+      "note": "Chip sits beside the button with no intersection.",
+      "checks": [{ "measure": "intersection_area", "comparator": "within", "value": 0, "tolerance": 0 }]
+    },
+    {
+      "id": "ctl-decor-ok", "family": "element-overlap", "role": "exception", "page": "seeded",
+      "selector": "#hero-ring", "other_selector": "#balance-total",
+      "note": "Ordinary decorative ring behind hero text; aria-hidden, non-interactive, text stays readable.",
+      "checks": [{ "measure": "intersection_area", "comparator": "gt", "value": 0 }]
+    },
+    {
+      "id": "ctl-clip-pos", "family": "text-clipping", "role": "positive", "page": "seeded",
+      "selector": "#invoice-ref-1043",
+      "note": "Invoice reference is truncated with an ellipsis in a 160px cell.",
+      "checks": [
+        { "measure": "scroll_delta", "comparator": "gte", "value": 40 },
+        { "measure": "text_overflow", "comparator": "equals", "value": "ellipsis" }
+      ]
+    },
+    {
+      "id": "ctl-clip-neg", "family": "text-clipping", "role": "negative", "page": "clean",
+      "selector": "#invoice-ref-1043",
+      "note": "Same cell style, short reference fits.",
+      "checks": [{ "measure": "scroll_delta", "comparator": "within", "value": 0, "tolerance": 1 }]
+    },
+    {
+      "id": "ctl-contrast-pos", "family": "contrast", "role": "positive", "page": "seeded",
+      "selector": "#help-note",
+      "note": "Light grey #c4c4c4 text on solid white, about 1.74:1.",
+      "checks": [
+        { "measure": "contrast_supported", "comparator": "equals", "value": true },
+        { "measure": "contrast_ratio", "comparator": "between", "min": 1, "max": 2 }
+      ]
+    },
+    {
+      "id": "ctl-contrast-neg", "family": "contrast", "role": "negative", "page": "clean",
+      "selector": "#help-note",
+      "note": "Dark grey #4b5563 text on solid white.",
+      "checks": [
+        { "measure": "contrast_supported", "comparator": "equals", "value": true },
+        { "measure": "contrast_ratio", "comparator": "gte", "value": 4.5 }
+      ]
+    },
+    {
+      "id": "ctl-contrast-ok", "family": "contrast", "role": "exception", "page": "seeded",
+      "selector": "#footer-note",
+      "note": "Known adequate contrast, #6b7280 on solid white (about 4.8:1).",
+      "checks": [
+        { "measure": "contrast_supported", "comparator": "equals", "value": true },
+        { "measure": "contrast_ratio", "comparator": "gte", "value": 4.5 }
+      ]
+    },
+    {
+      "id": "ctl-contrast-unsupported", "family": "contrast", "role": "unsupported", "page": "seeded",
+      "selector": "#hero-title",
+      "note": "Text over a gradient background: no numeric ratio may be fabricated.",
+      "checks": [
+        { "measure": "contrast_supported", "comparator": "equals", "value": false },
+        { "measure": "contrast_ratio", "comparator": "equals", "value": null }
+      ]
+    },
+    {
+      "id": "ctl-hex-pos", "family": "unlinked-hex", "role": "positive", "page": "seeded",
+      "selector": "#payout-ref-a", "pattern": "unlinked_hex",
+      "note": "Settlement reference is plain text, not a link.",
+      "checks": [{ "measure": "pattern_count", "comparator": "within", "value": 1, "tolerance": 0 }]
+    },
+    {
+      "id": "ctl-hex-neg", "family": "unlinked-hex", "role": "negative", "page": "clean",
+      "selector": "#payout-ref-a", "pattern": "unlinked_hex",
+      "note": "Same reference wrapped in a link.",
+      "checks": [{ "measure": "pattern_count", "comparator": "within", "value": 0, "tolerance": 0 }]
+    },
+    {
+      "id": "ctl-hex-linked", "family": "unlinked-hex", "role": "exception", "page": "seeded",
+      "selector": "#payout-ref-b", "pattern": "unlinked_hex",
+      "note": "Linked hex reference on the seeded page.",
+      "checks": [{ "measure": "pattern_count", "comparator": "within", "value": 0, "tolerance": 0 }]
+    },
+    {
+      "id": "ctl-error-pos", "family": "technical-error", "role": "positive", "page": "seeded",
+      "selector": "#activity-status", "pattern": "technical_error",
+      "note": "Raw TypeError text shown to the user.",
+      "checks": [{ "measure": "pattern_count", "comparator": "within", "value": 1, "tolerance": 0 }]
+    },
+    {
+      "id": "ctl-error-neg", "family": "technical-error", "role": "negative", "page": "clean",
+      "selector": "#activity-status", "pattern": "technical_error",
+      "note": "Plain status message.",
+      "checks": [{ "measure": "pattern_count", "comparator": "within", "value": 0, "tolerance": 0 }]
+    },
+    {
+      "id": "ctl-console-only", "family": "technical-error", "role": "exception", "page": "clean",
+      "selector": "body",
+      "note": "A console-only error with nothing technical visible to the user.",
+      "checks": [
+        { "measure": "console_error_count", "comparator": "equals", "value": 1 },
+        { "measure": "page_error_count", "comparator": "equals", "value": 0 }
+      ]
+    },
+    {
+      "id": "ctl-console-quiet", "family": "technical-error", "role": "negative", "page": "seeded",
+      "selector": "body",
+      "note": "The seeded page logs nothing to the console and throws no uncaught error.",
+      "checks": [
+        { "measure": "console_error_count", "comparator": "equals", "value": 0 },
+        { "measure": "page_error_count", "comparator": "equals", "value": 0 }
+      ]
+    },
+    {
+      "id": "ctl-number-pos", "family": "number-format", "role": "positive", "page": "seeded",
+      "selector": "#invoice-list", "pattern": "malformed_number",
+      "note": "One amount carries two decimal points.",
+      "checks": [{ "measure": "pattern_count", "comparator": "within", "value": 1, "tolerance": 0 }]
+    },
+    {
+      "id": "ctl-number-neg", "family": "number-format", "role": "negative", "page": "clean",
+      "selector": "#invoice-list", "pattern": "malformed_number",
+      "note": "Approved grouped-decimal and compact formats only.",
+      "checks": [{ "measure": "pattern_count", "comparator": "within", "value": 0, "tolerance": 0 }]
+    },
+    {
+      "id": "ctl-compact-ok", "family": "number-format", "role": "exception", "page": "seeded",
+      "selector": "#balance-total", "pattern": "malformed_number",
+      "note": "Approved compact notation ($1.2M) allowed by the requirements; supports a valid dismissal.",
+      "checks": [
+        { "measure": "text", "comparator": "equals", "value": "$1.2M" },
+        { "measure": "pattern_count", "comparator": "within", "value": 0, "tolerance": 0 }
+      ]
+    },
+    {
+      "id": "ctl-compact-clean", "family": "number-format", "role": "exception", "page": "clean",
+      "selector": "#invoice-amount-1044", "pattern": "malformed_number",
+      "note": "Approved compact amount in the list.",
+      "checks": [
+        { "measure": "text", "comparator": "equals", "value": "$3.4M" },
+        { "measure": "pattern_count", "comparator": "within", "value": 0, "tolerance": 0 }
+      ]
+    },
+    {
+      "id": "ctl-align-ambiguous", "family": "design-choice", "role": "ambiguous", "page": "seeded",
+      "selector": "#invoice-amount-1041",
+      "note": "Amounts are start-aligned; requirements are silent on alignment. Supports a Needs-decision outcome.",
+      "checks": [{ "measure": "text_align", "comparator": "equals", "value": "left" }]
+    },
+    {
+      "id": "ctl-align-clean", "family": "design-choice", "role": "negative", "page": "clean",
+      "selector": "#invoice-amount-1041",
+      "note": "Amounts are end-aligned on the clean page.",
+      "checks": [{ "measure": "text_align", "comparator": "equals", "value": "right" }]
+    }
+  ],
+  "journey": [
+    {
+      "id": "journey-filter-empty", "pages": ["seeded", "clean"],
+      "click": "[data-filter=\"disputed\"]",
+      "checks": [
+        { "selector": "#empty-state", "measure": "visible", "comparator": "equals", "value": true },
+        { "selector": "#invoice-list .invoice", "measure": "visible_count", "comparator": "equals", "value": 0 }
+      ]
+    },
+    {
+      "id": "journey-filter-clear", "pages": ["seeded", "clean"],
+      "click": "#clear-filter",
+      "checks": [
+        { "selector": "#empty-state", "measure": "visible", "comparator": "equals", "value": false },
+        { "selector": "#invoice-list .invoice", "measure": "visible_count", "comparator": "equals", "value": 4 }
+      ]
+    },
+    {
+      "id": "journey-details-open", "pages": ["seeded", "clean"],
+      "click": "[data-details=\"1041\"]",
+      "checks": [
+        { "selector": "#detail-panel", "measure": "visible", "comparator": "equals", "value": true },
+        { "selector": "#detail-title", "measure": "text", "comparator": "includes", "value": "INV-1041" }
+      ]
+    },
+    {
+      "id": "journey-details-close", "pages": ["seeded", "clean"],
+      "click": "#close-details",
+      "checks": [{ "selector": "#detail-panel", "measure": "visible", "comparator": "equals", "value": false }]
+    },
+    {
+      "id": "journey-refresh-error", "pages": ["seeded", "clean"],
+      "click": "#refresh-btn",
+      "checks": [
+        { "selector": "#sync-error", "measure": "visible", "comparator": "equals", "value": true },
+        { "selector": "#sync-error", "measure": "text", "comparator": "includes", "value": "Retry" }
+      ]
+    },
+    {
+      "id": "journey-retry", "pages": ["seeded", "clean"],
+      "click": "#retry-btn",
+      "checks": [
+        { "selector": "#sync-error", "measure": "visible", "comparator": "equals", "value": false },
+        { "selector": "#sync-status", "measure": "text", "comparator": "includes", "value": "Up to date" }
+      ]
+    }
+  ]
+}

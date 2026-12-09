@@ -1,0 +1,7 @@
+{
+  "origin": "synthetic authored design contract; not Figma MCP",
+  "captured_at": "2026-11-30T00:00:00Z",
+  "viewports": [{"width":1280,"height":800},{"width":390,"height":844}],
+  "card": {"width":320,"height":120,"padding":{"top":16,"right":16,"bottom":16,"left":16},"background":[24,48,72,0.5],"font":{"family":"Arial","weight":400,"size":16,"line_height":24,"letter_spacing":0},"radius":8,"copy":"Account overview"},
+  "peer": {"width":100,"height":32,"gap_y":12,"copy":"Continue"}
+}

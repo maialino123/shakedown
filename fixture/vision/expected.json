@@ -1,0 +1,8 @@
+{
+  "profile": { "viewport": { "width": 1280, "height": 800 }, "device_scale_factor": 1, "seed": 17, "clock_ms": 0 },
+  "camera": { "position": [0, 0, 16], "near": 0.1, "far": 100, "fov": 50 },
+  "initial": { "state_id": "rest", "item-a": { "position": [-4.5, 0, 0.2], "visible": true, "emissive_intensity": 0.5 } },
+  "active": { "state_id": "active", "item-a": { "emissive_intensity": 1 } },
+  "media": { "codec": "VP9", "width": 320, "height": 240, "content_nonblack": true, "sha256": "8b34f1c12b0d9a275a9af2ba5a95b54184912d2d88e40df0ea6705a8d74ab270", "generator": "media/generate.mjs", "ffmpeg_version": "8.1", "ffmpeg_args": ["-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc2=size=320x240:rate=12:duration=3", "-an", "-c:v", "libvpx-vp9", "-deadline", "good", "-cpu-used", "0", "-threads", "1", "-b:v", "0", "-crf", "30", "-map_metadata", "-1", "-y", "<scratch>/clip.webm"] },
+  "tolerance": { "scene": 0.0001, "media_seconds": 0.05 }
+}

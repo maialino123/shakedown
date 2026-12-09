@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "recipes": [
+    {"id":"h01","path":"variant.mjs","before":"indicatorIntensity: 0.5,","after":"indicatorIntensity: 0.85,"},
+    {"id":"h02","path":"variant.mjs","before":"indicatorX: -4.5,","after":"indicatorX: -5.1,"},
+    {"id":"h03","path":"variant.mjs","before":"markWidth: 0.18,","after":"markWidth: 0.42,"},
+    {"id":"h04","path":"variant.mjs","before":"markGap: 0.45,","after":"markGap: 0.9,"},
+    {"id":"h05","path":"variant.mjs","before":"arrowAngle: 0,","after":"arrowAngle: 1.5707963267948966,"},
+    {"id":"h06","path":"variant.mjs","before":"arrowScale: 1,","after":"arrowScale: 0.2,"},
+    {"id":"h07","path":"variant.mjs","before":"playbackRate: 1,","after":"playbackRate: 0.5,"},
+    {"id":"h08","path":"variant.mjs","before":"startTime: 0,","after":"startTime: 2,"}
+  ]
+}

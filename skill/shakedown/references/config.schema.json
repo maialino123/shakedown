@@ -1,0 +1,18 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object", "additionalProperties": false,
+  "properties": {
+    "preset": {"enum": ["economy", "balanced"]},
+    "delegation": {"enum": ["auto", "off"]},
+    "verify": {"enum": ["auto", "off"]},
+    "roles": {"type": "object", "additionalProperties": false, "properties": {
+      "tester": {"$ref": "#/definitions/role"},
+      "scenario": {"$ref": "#/definitions/role"},
+      "verifier": {"$ref": "#/definitions/role"}
+    }}
+  },
+  "definitions": {"role": {"type": "object", "additionalProperties": false, "properties": {
+    "model": {"type": "string", "pattern": "\\S"},
+    "agent": {"type": "string", "pattern": "\\S"}
+  }}}
+}

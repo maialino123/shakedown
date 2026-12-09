@@ -1,0 +1,17 @@
+Shakedown
+Copyright (c) 2026 maialino123
+Licensed under the MIT License; see LICENSE at https://github.com/maialino123/shakedown.
+
+Browser command and session guidance includes material adapted from agent-browser
+(https://github.com/vercel-labs/agent-browser), Copyright 2025 Vercel Inc.,
+licensed under Apache-2.0. See licenses/agent-browser-Apache-2.0.txt.
+
+Browser profile and authentication material is informed by chrome-profile-cdp,
+Copyright (c) 2026 chrome-profile-cdp contributors, licensed under MIT. See
+licenses/chrome-profile-MIT.txt.
+
+Scenario discovery is adapted from autoresearch
+(https://github.com/uditgoenka/autoresearch), Copyright (c) 2026 Udit Goenka,
+licensed under MIT. See licenses/autoresearch-MIT.txt.
+
+The verifier brief adapts the counsel contract of AgentKit's kongming agent.

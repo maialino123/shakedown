@@ -1,0 +1,74 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "mode", "candidates", "budget", "iterations", "coverage"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "mode": { "enum": ["one-shot", "iterations", "saturation"] },
+    "requested_iterations": { "type": "integer", "minimum": 1, "maximum": 25 },
+    "candidates": { "type": "array", "items": { "$ref": "#/definitions/candidate" } },
+    "iterations": { "type": "array", "maxItems": 25, "items": { "$ref": "#/definitions/iteration" } },
+    "coverage": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["dimension", "Critical", "High", "Medium", "Low"],
+        "properties": {
+          "dimension": { "$ref": "#/definitions/dimension" },
+          "Critical": { "type": "integer", "minimum": 0 },
+          "High": { "type": "integer", "minimum": 0 },
+          "Medium": { "type": "integer", "minimum": 0 },
+          "Low": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "budget": {
+      "type": "object", "additionalProperties": false,
+      "required": ["iterations", "consecutive_zero_new", "kept_count", "bound"],
+      "properties": {
+        "iterations": { "type": "integer", "minimum": 0, "maximum": 25 },
+        "consecutive_zero_new": { "type": "integer", "minimum": 0, "maximum": 25 },
+        "kept_count": { "type": "integer", "minimum": 0 },
+        "bound": { "const": 25 }
+      }
+    }
+  },
+  "definitions": {
+    "dimension": { "enum": ["user-types", "input-business-rule-boundaries", "timing", "data-scale", "state-transitions-navigation", "environment-accessibility", "error-cascades", "authorization", "data-integrity", "integrations", "privacy-compliance", "business-rule-interactions"] },
+    "iteration": {
+      "type": "object", "additionalProperties": false,
+      "required": ["n", "dimension", "strategy", "classification", "candidate_id", "reason"],
+      "properties": {
+        "n": { "type": "integer", "minimum": 1, "maximum": 25 },
+        "dimension": { "$ref": "#/definitions/dimension" },
+        "strategy": { "enum": ["dimension-walk", "combination", "negation", "amplification", "persona-shift", "temporal-shift"] },
+        "classification": { "enum": ["new", "variant", "duplicate", "out-of-scope", "low-value"] },
+        "candidate_id": { "anyOf": [{ "$ref": "#/definitions/text" }, { "type": "null" }] },
+        "reason": { "$ref": "#/definitions/text" }
+      }
+    },
+    "text": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "authority": {
+      "type": "object", "additionalProperties": false, "required": ["source", "quote"],
+      "properties": { "source": { "$ref": "#/definitions/text" }, "quote": { "$ref": "#/definitions/text" } }
+    },
+    "candidate": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "dimension", "classification", "surface", "trigger_precondition", "expected_outcome", "authority", "severity", "main_verdict", "reason"],
+      "properties": {
+        "id": { "$ref": "#/definitions/text" },
+        "dimension": { "$ref": "#/definitions/dimension" },
+        "classification": { "enum": ["new", "variant"] },
+        "surface": { "$ref": "#/definitions/text" },
+        "trigger_precondition": { "$ref": "#/definitions/text" },
+        "expected_outcome": { "$ref": "#/definitions/text" },
+        "authority": { "anyOf": [{ "$ref": "#/definitions/authority" }, { "type": "null" }] },
+        "severity": { "enum": ["Critical", "High", "Medium", "Low"] },
+        "main_verdict": { "enum": ["accepted", "excluded", "question"] },
+        "reason": { "$ref": "#/definitions/text" }
+      },
+      "allOf": [{ "if": { "properties": { "main_verdict": { "const": "accepted" } }, "required": ["main_verdict"] }, "then": { "properties": { "authority": { "$ref": "#/definitions/authority" } } } }]
+    }
+  }
+}

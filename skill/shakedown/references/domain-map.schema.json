@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "domain", "scope", "created_at", "head", "relevant_files", "discovery", "environment", "screens", "routes", "flows", "roles", "states"],
+  "properties": {
+    "schema_version": { "const": 4 },
+    "domain": { "$ref": "#/definitions/text" },
+    "scope": { "$ref": "#/definitions/text" },
+    "created_at": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T" },
+    "head": { "type": ["string", "null"], "pattern": "^[a-f0-9]{40,64}$" },
+    "relevant_files": { "type": "object", "minProperties": 1, "propertyNames": { "$ref": "#/definitions/path" }, "additionalProperties": { "type": "string", "pattern": "^[a-f0-9]{64}$" } },
+    "discovery": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["directory", "files"], "properties": { "directory": { "anyOf": [{ "const": "." }, { "$ref": "#/definitions/path" }] }, "files": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/definitions/path" } } } } },
+    "environment": { "$ref": "#/definitions/environment" },
+    "screens": { "$ref": "#/definitions/entries" }, "routes": { "$ref": "#/definitions/entries" }, "flows": { "$ref": "#/definitions/entries" }, "roles": { "$ref": "#/definitions/entries" }, "states": { "$ref": "#/definitions/entries" }
+  },
+  "definitions": {
+    "text": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "path": { "type": "string", "minLength": 1, "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*\\\\).+$" },
+    "label": { "anyOf": [{ "$ref": "#/definitions/text" }, { "type": "null" }] },
+    "environment": { "type": "object", "additionalProperties": false, "properties": { "deployment": { "$ref": "#/definitions/label" }, "backend": { "$ref": "#/definitions/label" }, "flags": { "$ref": "#/definitions/label" }, "data": { "$ref": "#/definitions/label" }, "role": { "$ref": "#/definitions/label" }, "tenant": { "$ref": "#/definitions/label" } } },
+    "entries": { "type": "array", "items": { "$ref": "#/definitions/entry" } },
+    "entry": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "description", "kind", "citations", "evidence", "context", "limitations"],
+      "properties": { "id": { "$ref": "#/definitions/text" }, "description": { "$ref": "#/definitions/text" }, "kind": { "enum": ["observed", "inferred"] }, "citations": { "type": "array", "items": { "type": "string", "pattern": "^.+:[1-9][0-9]*(?:-[1-9][0-9]*)?$" } }, "evidence": { "type": "array", "items": { "$ref": "#/definitions/path" } }, "context": { "$ref": "#/definitions/text" }, "limitations": { "type": "array", "items": { "$ref": "#/definitions/text" } }, "rationale": { "$ref": "#/definitions/text" }, "from": { "$ref": "#/definitions/text" }, "to": { "$ref": "#/definitions/text" } },
+      "allOf": [ { "if": { "properties": { "kind": { "const": "observed" } } }, "then": { "properties": { "evidence": { "minItems": 1 } } } }, { "if": { "properties": { "kind": { "const": "inferred" } } }, "then": { "required": ["rationale"], "properties": { "citations": { "minItems": 1 } } } } ]
+    }
+  }
+}

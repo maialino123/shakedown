@@ -1,0 +1,20 @@
+{
+  "capture": "Playwright canvas element PNG, 1280x620, Chromium 159.0.8154.6, DPR 1, SwiftShader; paused initial state",
+  "clean_frames_before_and_after": ["6ee826c367342239bd51f2b8ec14f48f3efa699f0d1b17651bed557be4034ea5", "6ee826c367342239bd51f2b8ec14f48f3efa699f0d1b17651bed557be4034ea5", "6ee826c367342239bd51f2b8ec14f48f3efa699f0d1b17651bed557be4034ea5", "6ee826c367342239bd51f2b8ec14f48f3efa699f0d1b17651bed557be4034ea5", "6ee826c367342239bd51f2b8ec14f48f3efa699f0d1b17651bed557be4034ea5"],
+  "development_frames_before_and_after": {
+    "d01":"82627b82fdf6eb724265cfda85b0e8aca005bdbf428bc7409a5977f2fc1daaca",
+    "d02":"cc965a0d74400e9630bdb551aad11560d39ef5944bfe3cbea818e9e82a78eff1",
+    "d03":"1e4f0961330a6815cd6ace44f77e813903edbad8ac1be9324558b5bdba69a53d",
+    "d04":"6199fe2d5f0531d083f7cf65c0da1c2f39435a4768247cdb7d356a10a3a4ab51",
+    "d05":"0f1a7ab6054ffc1db9a78755641f17b8324bf3b673ac78ec3e5dd2988a9898ff",
+    "d06":"4f796eda32a1693d3f9d7d5d21037c302df6c01bf34a4139099043ecea86644b",
+    "d07":"bf0dacd0140e63e297bc153825bdcc950d11fc7c49d102c30b6ed473a81fa6ca",
+    "d08":"1765ac74dfbdcef5da759b3303aa728829e9226ed96159403bdc255671c2533d",
+    "d09":"5eddaa9667a4571ac899ec85cd900bd42af698ab91fb065edda0ddc2bf77301b",
+    "d10":"6ee826c367342239bd51f2b8ec14f48f3efa699f0d1b17651bed557be4034ea5",
+    "d11":"2929827e1426b09face3ff0bcf0718a032010d6adecf8ef9fc2aed118c402a91",
+    "d12":"6f7eb55a9ee71c1c1392a742ac6db235f91a67dab5d38a89f31460bc1b41b9a2"
+  },
+  "media_rate_before_and_after": {"d10":0.2,"others":1},
+  "media_time_before_and_after": {"d11":1.5,"others":0}
+}

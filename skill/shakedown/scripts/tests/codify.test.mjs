@@ -1,0 +1,23 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, writeFileSync, readFileSync, rmSync, readdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { spawnSync } from 'node:child_process';
+const script=resolve('skill/shakedown/scripts/codify.mjs');
+test('prepares only independently expected confirmed failed defects without writing tests', async t => {
+ const dir=mkdtempSync(join(tmpdir(),'codify-unit-')); t.after(()=>rmSync(dir,{recursive:true,force:true}));
+ const viewport={width:800,height:600}, checklist=[{id:'C1',description:'Check'}];
+ const finding={id:'F1',check_id:'C1',title:'Defect',certainty:'Confirmed',investigation_class:'confirmed defect',check_status:'failed',expected:{description:'Works',source:'requirements',quote:'Works'},observed:'Broken',actions:['Open'],revision:'abc',url:'http://localhost',state:'ready',viewport,evidence:['e.txt'],quantitative:false,measurements:[]};
+ const report={schema_version:4,run_id:'r',operation:'explore',context:'context.json',revision:'abc',target_kind:'app',environment:'local',identity:'tester',checklist,viewports:[viewport],coverage:[{check_id:'C1',viewport,status:'failed',evidence:['e.txt']}],status:'failed',findings:[finding],added_exploration:[],blockers:[],cleanup:'closed'};
+ report.auth={mode:'human-profile',auth_in_scope:false,environment_class:'local',note:'Local tester'};
+ for(const [name,value] of [['context.json',{schema_version:4,head:'abc'}],['scope-lock.json',{checklist,viewports:[viewport]}],['report.json',report]]) writeFileSync(join(dir,name),JSON.stringify(value));
+ writeFileSync(join(dir,'e.txt'),'evidence');
+ const run=()=>spawnSync(process.execPath,[script,'--report',join(dir,'report.json'),'--artifacts',dir,'--out',join(dir,'codify-plan.json')],{encoding:'utf8'});
+ let result=run(); assert.equal(result.status,0,result.stderr); const plan=JSON.parse(readFileSync(join(dir,'codify-plan.json'))); assert.equal(plan.eligible[0].id,'F1'); assert.equal(plan.eligible[0].expected.quote,'Works');
+ assert.deepEqual(readdirSync(dir).sort(),['codify-plan.json','context.json','e.txt','report.json','scope-lock.json']);
+ const { eligibility }=await import('../codify.mjs');
+ for(const change of [{certainty:'Suspected'},{investigation_class:'unknown'},{investigation_class:'environment-tooling blocker'},{check_status:'blocked'},{actions:[]},{evidence:[]},{expected:{description:'Works',source:'',quote:''}},{revision:'other'},{url:''},{state:''}]) assert.ok(eligibility({...finding,...change},report),JSON.stringify(change));
+ assert.equal(eligibility(finding,report),null);
+ writeFileSync(join(dir,'context.json'),JSON.stringify({schema_version:4,head:'different'})); result=run(); assert.notEqual(result.status,0);
+});

@@ -1,0 +1,7 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: white; }
+main { margin: 24px; }
+#card { width: 320px; height: 120px; padding: 16px; background: rgba(24,48,72,.5); border-radius: 8px; font: 400 16px/24px Arial; letter-spacing: 0px; }
+#action { display: block; margin-top: 12px; width: 100px; height: 32px; }
+.candidate #card { width: 324px; height: 119px; padding-left: 19px; padding-right: 17px; background: rgba(24,48,72,.7); border-radius: 12px; font-size: 18px; }
+.candidate #action { margin-top: 15px; width: 101px; }

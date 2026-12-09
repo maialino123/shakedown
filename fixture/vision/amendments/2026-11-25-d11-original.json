@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "frozen_sha256": {
+    "package.json": "059492e3d108ed1095e1543deed8e656b30dcd7713c35ffafb3f7883902189b1",
+    "package-lock.json": "01129de683f46edd45eacb479dc2170067d7002c6195297e1ca504a33794b1ea",
+    "index.html": "04c0debc86359aa1f238d101620103292525e0195d0ff3d33d17e4d736eafe44",
+    "styles.css": "cc783799051d2ca66c85d7d7c3f3369e1537bc90a8c49bfb3ae6f491c15b0c7c",
+    "app.mjs": "4ac2b60f163af4f22e6045bbe31e10bd4447e1e6a602fa07dc9c3e08c023c4ca",
+    "variant.mjs": "5841854ed178709d59d3870228c3f44f3d2da46ff3e70819b00e2cc94b5f5d19",
+    "build.mjs": "388bfd34ba3a0a005c5668d3632f99bf86cc2bdbbca64da722b983cb4146bf91",
+    "server.mjs": "bff4c6105b32bff7d270f6937d3e11b6e3c5ee58349df1cee8c62d42b29b6216",
+    "requirements.md": "67fbf14be8f6ddc074990d359dd3653058e6c7bc80f1a342aa9730165396e343",
+    "expected.json": "ae0aef9f29702adc7070c9b5443332c32d3a9e4f9c37a803515979dbfdf60526",
+    "mutations/development.json": "98b4bd647dff76bf8bf609a638547eb062907db7d323536a55c6e356a14d6e6a",
+    "media/generate.mjs": "a44c9d8fa5353cbe1c817314917d1e36112bfc7581f8d942f65046477ef2fbbb",
+    "media/clip.webm": "8b34f1c12b0d9a275a9af2ba5a95b54184912d2d88e40df0ea6705a8d74ab270"
+  },
+  "entries": [
+    {"recipe":"d01","category":"scene","invariant":"indicator-intensity","state":"rest","object":"item-a","anchor":{"path":"variant.mjs","start_line":3,"end_line":3}},
+    {"recipe":"d02","category":"scene","invariant":"indicator-position","state":"rest","object":"item-a","anchor":{"path":"variant.mjs","start_line":4,"end_line":4}},
+    {"recipe":"d03","category":"scene","invariant":"indicator-visible","state":"rest","object":"item-a","anchor":{"path":"variant.mjs","start_line":5,"end_line":5}},
+    {"recipe":"d04","category":"pixel","invariant":"mark-width","state":"rest","region":"panel-b","anchor":{"path":"variant.mjs","start_line":6,"end_line":6}},
+    {"recipe":"d05","category":"pixel","invariant":"mark-spacing","state":"rest","region":"panel-b","anchor":{"path":"variant.mjs","start_line":7,"end_line":7}},
+    {"recipe":"d06","category":"pixel","invariant":"mark-height","state":"rest","region":"panel-b","anchor":{"path":"variant.mjs","start_line":8,"end_line":8}},
+    {"recipe":"d07","category":"semantic","invariant":"direction-upright","state":"rest","region":"panel-c","anchor":{"path":"variant.mjs","start_line":9,"end_line":9}},
+    {"recipe":"d08","category":"semantic","invariant":"direction-legible","state":"rest","region":"panel-c","anchor":{"path":"variant.mjs","start_line":10,"end_line":10}},
+    {"recipe":"d09","category":"semantic","invariant":"direction-contained","state":"rest","region":"panel-c","anchor":{"path":"variant.mjs","start_line":11,"end_line":11}},
+    {"recipe":"d10","category":"video","invariant":"media-rate","state":"playing","object":"media-a","anchor":{"path":"variant.mjs","start_line":12,"end_line":12}},
+    {"recipe":"d11","category":"video","invariant":"media-start","state":"rest","object":"media-a","anchor":{"path":"variant.mjs","start_line":13,"end_line":13}},
+    {"recipe":"d12","category":"video","invariant":"media-visible","state":"playing","object":"item-d","anchor":{"path":"variant.mjs","start_line":14,"end_line":14}}
+  ]
+}

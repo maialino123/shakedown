@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "frames": [
+    {"id":"desktop","file_key":"synthetic","node_id":"desktop","file_version":null,"captured_at":"2026-11-30T00:00:00Z","source_url":"synthetic:authored-contract","viewport":{"width":1280,"height":800},"png":"design/reference.png","raw":["design/raw/authority.json"],"elements":[
+      {"id":"card","node_id":"card","selector":"#card","role":"region","name":"Account overview","size":{"width":320,"height":120},"spacing":{"padding":{"top":16,"right":16,"bottom":16,"left":16},"gaps":[{"peer":"action","axis":"y","value":12}]},"colors":[{"property":"background-color","value":[24,48,72,0.5]}],"typography":{"family":"Arial","weight":400,"size":16,"line_height":24,"letter_spacing":0},"radius":{"top_left":{"x":8,"y":8},"top_right":{"x":8,"y":8},"bottom_right":{"x":8,"y":8},"bottom_left":{"x":8,"y":8}},"copy":"Account overview","source":["design/raw/authority.json"]},
+      {"id":"action","node_id":"action","selector":"#action","role":"button","name":"Continue","size":{"width":100,"height":32},"unsupported":[{"property":"spacing","reason":"Not specified for action"},{"property":"colors","reason":"Not specified for action"},{"property":"typography","reason":"Not specified for action"},{"property":"radius","reason":"Not specified for action"}],"copy":"Continue","source":["design/raw/authority.json"]}
+    ]},
+    {"id":"mobile","file_key":"synthetic","node_id":"mobile","file_version":null,"captured_at":"2026-11-30T00:00:00Z","source_url":"synthetic:authored-contract","viewport":{"width":390,"height":844},"png":"design/reference.png","raw":["design/raw/authority.json"],"elements":[
+      {"id":"card","node_id":"card","selector":"#card","role":"region","name":"Account overview","size":{"width":320,"height":120},"spacing":{"padding":{"top":16,"right":16,"bottom":16,"left":16},"gaps":[{"peer":"action","axis":"y","value":12}]},"colors":[{"property":"background-color","value":[24,48,72,0.5]}],"typography":{"family":"Arial","weight":400,"size":16,"line_height":24,"letter_spacing":0},"radius":{"top_left":{"x":8,"y":8},"top_right":{"x":8,"y":8},"bottom_right":{"x":8,"y":8},"bottom_left":{"x":8,"y":8}},"copy":"Account overview","source":["design/raw/authority.json"]},
+      {"id":"action","node_id":"action","selector":"#action","role":"button","name":"Continue","size":{"width":100,"height":32},"unsupported":[{"property":"spacing","reason":"Not specified for action"},{"property":"colors","reason":"Not specified for action"},{"property":"typography","reason":"Not specified for action"},{"property":"radius","reason":"Not specified for action"}],"copy":"Continue","source":["design/raw/authority.json"]}
+    ]}
+  ]
+}

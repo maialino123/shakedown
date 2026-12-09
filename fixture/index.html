@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shakedown Fixture</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <h1>Northwind Billing</h1>
+    <nav class="site-nav" aria-label="Sections">
+      <a href="#invoices">Invoices</a>
+      <a href="#payouts">Payouts</a>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <div class="stack">
+      <section id="hero" class="card hero" aria-labelledby="hero-title">
+        <span id="hero-ring" class="decor" aria-hidden="true"></span>
+        <h2 id="hero-title">Account balance</h2>
+        <p id="balance-total" class="balance">$1.2M</p>
+      </section>
+
+      <section id="invoices" class="card" aria-labelledby="invoices-title">
+        <h2 id="invoices-title">Invoices</h2>
+        <div id="filters" class="filters" role="group" aria-label="Filter invoices">
+          <button type="button" class="chip-btn" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="chip-btn" data-filter="paid" aria-pressed="false">Paid</button>
+          <button type="button" class="chip-btn" data-filter="overdue" aria-pressed="false">Overdue</button>
+          <button type="button" class="chip-btn" data-filter="disputed" aria-pressed="false">Disputed</button>
+        </div>
+
+        <ul id="invoice-list" class="invoice-list">
+          <li class="invoice" data-invoice="1041" data-status="paid" data-customer="Northwind Retail">
+            <span id="invoice-ref-1041" class="invoice-ref">INV-1041</span>
+            <span id="invoice-amount-1041" class="invoice-amount">$12,480.50</span>
+            <span class="invoice-customer">Northwind Retail</span>
+            <span class="invoice-status" data-tone="paid">Paid</span>
+            <span class="invoice-actions"><button type="button" class="link-btn" data-details="1041">Details</button></span>
+          </li>
+          <li class="invoice" data-invoice="1042" data-status="overdue" data-customer="Fabrikam Studio">
+            <span id="invoice-ref-1042" class="invoice-ref">INV-1042</span>
+            <span id="invoice-amount-1042" class="invoice-amount">$2,310.75.00</span>
+            <span class="invoice-customer">Fabrikam Studio</span>
+            <span class="invoice-status" data-tone="overdue">Overdue</span>
+            <span class="invoice-actions"><button type="button" class="link-btn" data-details="1042">Details</button></span>
+          </li>
+          <li class="invoice" data-invoice="1043" data-status="paid" data-customer="Contoso Ltd">
+            <span id="invoice-ref-1043" class="invoice-ref">INV-1043-CONTOSO-ANNUAL-RETAINER-2026</span>
+            <span id="invoice-amount-1043" class="invoice-amount">$1,075.00</span>
+            <span class="invoice-customer">Contoso Ltd</span>
+            <span class="invoice-status" data-tone="paid">Paid</span>
+            <span class="invoice-actions"><button type="button" class="link-btn" data-details="1043">Details</button></span>
+          </li>
+          <li class="invoice" data-invoice="1044" data-status="overdue" data-customer="Tailspin Toys">
+            <span id="invoice-ref-1044" class="invoice-ref">INV-1044</span>
+            <span id="invoice-amount-1044" class="invoice-amount">$3.4M</span>
+            <span class="invoice-customer">Tailspin Toys</span>
+            <span class="invoice-status" data-tone="overdue">Overdue</span>
+            <span class="invoice-actions"><button type="button" class="link-btn" data-details="1044">Details</button></span>
+          </li>
+        </ul>
+
+        <div id="empty-state" class="empty-state" hidden>
+          <p>No invoices match this filter.</p>
+          <button type="button" id="clear-filter" class="link-btn">Clear filter</button>
+        </div>
+
+        <div id="detail-panel" class="panel" hidden>
+          <h3 id="detail-title">Invoice</h3>
+          <p id="detail-body"></p>
+          <button type="button" id="close-details" class="link-btn">Close</button>
+        </div>
+
+        <p id="help-note" class="note">Invoices are emailed on the first business day of each month.</p>
+      </section>
+
+      <section id="activity" class="card" aria-labelledby="activity-title">
+        <h2 id="activity-title">Sync activity</h2>
+        <p id="activity-status" role="status">Last sync failed: TypeError: Cannot read properties of undefined (reading 'balance')</p>
+        <div class="status-line">
+          <button type="button" id="refresh-btn" class="link-btn">Refresh invoices</button>
+          <span id="sync-status">Not refreshed yet.</span>
+        </div>
+        <div id="sync-error" class="banner" role="alert" hidden>
+          <span>We couldn't refresh your invoices. Check your connection and try again.</span>
+          <button type="button" id="retry-btn" class="link-btn">Retry</button>
+        </div>
+      </section>
+
+      <section id="payouts" class="card payouts" aria-labelledby="payouts-title">
+        <h2 id="payouts-title">Latest payouts</h2>
+        <p id="payout-ref-a">Settlement reference <code>0x7a3f9c21b84d5e60a1f2c3d4e5b6a7980123cdef</code></p>
+        <p id="payout-ref-b">Previous reference <a href="#detail-panel"><code>0x1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e</code></a></p>
+      </section>
+    </div>
+
+    <aside class="stack" aria-label="Plan">
+      <section id="plan-card" class="card" aria-labelledby="plan-title">
+        <h2 id="plan-title">Plan usage</h2>
+        <div id="plan-usage" class="usage">
+          <div class="usage-track" data-size="roomy">
+            <span>Seats 18/25</span>
+            <span>API 61%</span>
+            <span>12 GB</span>
+          </div>
+        </div>
+        <div id="cta-area" class="cta-area">
+          <button type="button" id="upgrade-btn" class="primary-btn"><span aria-hidden="true">+</span><span>Upgrade</span></button>
+          <span id="promo-chip" class="promo-chip">-20%</span>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <p id="footer-note">Northwind Billing demo data. Amounts are illustrative.</p>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

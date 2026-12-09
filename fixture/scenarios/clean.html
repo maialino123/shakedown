@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Expense requests</title><link rel="stylesheet" href="/scenarios/styles.css"></head>
+<body><main><header><p class="eyebrow">WORKSPACE / REQUESTS</p><h1>Expense requests</h1><p>Prepare and review a local request.</p></header>
+<label>Current role <select id="role"><option value="editor">Editor</option><option value="viewer">Viewer</option></select></label>
+<p id="notice" role="status"></p>
+<section id="details"><h2>Request details</h2><form id="form" novalidate><label>Description <input id="description" autocomplete="off"></label><label>Amount <input id="amount" type="number" min="0.01" max="10000" step="0.01"></label><p id="error" role="alert"></p><button id="next" type="submit">Next</button></form><button id="direct" type="button" class="secondary">Review request</button></section>
+<section id="review" hidden><h2>Review request</h2><p id="review-details"></p><label class="check"><input type="checkbox" id="failure"> Simulate failure</label><p id="status" role="status"></p><button id="back" type="button" class="secondary">Back</button> <button id="confirm" type="button">Confirm</button> <button id="retry" type="button" hidden>Retry</button></section>
+<section id="done" hidden><h2>Request complete</h2><p id="confirmation"></p><button id="new" type="button">New request</button></section>
+<section><h2>Records</h2><p id="count">0 records</p><ul id="records"></ul><div class="pagination"><button id="page-prev" type="button">Previous</button><span id="page"></span><button id="page-next" type="button">Next page</button></div></section></main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const records = [];
+  let review = null, page = 0, pending = false, failed = false;
+  const show = id => { for (const name of ['details','review','done']) $(name).hidden = name !== id; };
+  const renderRecords = () => {
+    $('count').textContent = `${records.length} records`;
+    $('records').replaceChildren(...records.slice(page * 3, page * 3 + 3).map(record => {
+      const li = document.createElement('li'); li.textContent = `${record.description} — ${record.amount}`; return li;
+    }));
+    $('page').textContent = `Page ${page + 1}`;
+    $('page-prev').disabled = page === 0;
+    $('page-next').disabled = (page + 1) * 3 >= records.length;
+  };
+  const renderReview = () => { $('review-details').textContent = `${review.description} — ${review.amount}`; show('review'); };
+  $('form').addEventListener('submit', event => {
+    event.preventDefault();
+    if ($('role').value !== 'editor') { $('notice').textContent = 'Only editors can create requests.'; return; }
+    const description = $('description').value.trim(), raw = $('amount').value, amount = Number(raw);
+    if (!description || !/^\d+(\.\d{1,2})?$/.test(raw) || amount < 0.01 || amount > 10000) {
+      $('error').textContent = 'Enter a description and an amount from 0.01 to 10000.00 in cents.'; return;
+    }
+    $('error').textContent = ''; $('notice').textContent = '';
+    review = {description, amount: amount.toFixed(2)}; renderReview();
+  });
+  $('direct').addEventListener('click', () => {
+    if ($('role').value !== 'editor') { $('notice').textContent = 'Only editors can create requests.'; return; }
+    $('form').requestSubmit();
+  });
+  $('back').addEventListener('click', () => show('details'));
+  $('confirm').addEventListener('click', () => {
+    if ($('role').value !== 'editor') { $('status').textContent = 'Only editors can confirm requests.'; return; }
+    if (pending || failed) return;
+    pending = true; $('status').textContent = 'Pending…';
+    const current = {...review};
+    setTimeout(() => {
+      pending = false;
+      if ($('failure').checked) { failed = true; $('status').textContent = 'Request failed. Retry.'; $('confirm').disabled = true; $('retry').hidden = false; return; }
+      records.push(current); $('confirmation').textContent = `${current.description} — ${current.amount}`;
+      $('status').textContent = ''; show('done'); renderRecords();
+    }, 200);
+  });
+  $('retry').addEventListener('click', () => { failed = false; $('failure').checked = false; $('status').textContent = ''; $('confirm').disabled = false; $('retry').hidden = true; });
+  $('new').addEventListener('click', () => { review = null; $('form').reset(); $('failure').checked = false; show('details'); });
+  $('page-prev').addEventListener('click', () => { if (page > 0) { page--; renderRecords(); } });
+  $('page-next').addEventListener('click', () => { if ((page + 1) * 3 < records.length) { page++; renderRecords(); } });
+  renderRecords();
+})();
+</script></body></html>
