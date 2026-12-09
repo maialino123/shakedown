@@ -10,7 +10,7 @@ test('CLI entrypoints run through a symlinked skill directory', t => {
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const link = join(dir, 'shakedown');
   symlinkSync(resolve('skill/shakedown'), link, 'dir');
-  for (const name of ['validate-report', 'codify', 'measure', 'png-crop', 'vision-compare', 'design-compare']) {
+  for (const name of ['validate-report', 'codify', 'measure', 'png-crop', 'vision-compare', 'design-compare', 'validate-plan', 'render-plan']) {
     const result = spawnSync(process.execPath, [join(link, 'scripts', `${name}.mjs`)], { encoding: 'utf8' });
     assert.notEqual(result.status, 0, name);
     assert.ok(result.stdout || result.stderr, `${name} must produce output`);

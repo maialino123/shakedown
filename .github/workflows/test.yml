@@ -24,3 +24,37 @@ jobs:
       # Real-browser tests skip without Chrome for Testing in ~/.agent-browser.
       - name: Test
         run: npm test
+
+  # Real-browser tests on Linux along the user's path: install.sh into a scratch project
+  # downloads the current Chrome for Testing, doctor must pass, then the suite runs with the
+  # browser required instead of skipped. Actions are pinned to full commit SHAs.
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      # agent-browser adds this itself when CI is set; stated so the job does not rely on that.
+      AGENT_BROWSER_ARGS: --no-sandbox
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: skill/shakedown/package-lock.json
+      - name: Install into a scratch project
+        run: |
+          mkdir -p "$RUNNER_TEMP/project"
+          ./install.sh "$RUNNER_TEMP/project"
+      - name: Doctor
+        run: node "$RUNNER_TEMP/project/.agents/skills/shakedown/scripts/doctor.mjs"
+        working-directory: ${{ runner.temp }}/project
+      - name: Install repository skill dependencies
+        run: npm ci
+        working-directory: skill/shakedown
+      - name: Test with a real browser
+        run: npm test
+        env:
+          SHAKEDOWN_BROWSER: '1'
+          SHAKEDOWN_TEST_SKILL_DIR: ${{ runner.temp }}/project/.agents/skills/shakedown

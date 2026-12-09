@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, symlinkSync, readdirSync, existsSync, readlinkSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, symlinkSync, readdirSync, existsSync, readlinkSync, realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -77,6 +77,7 @@ test('upgrade and conflict preflight are atomic in both scopes', { timeout: 1200
   try {
     const home = join(root, 'home'), project = join(root, 'project');
     mkdirSync(home); mkdirSync(project);
+    mkdirSync(join(home, '.gemini/config'), { recursive: true });
     const browser = join(home, '.agent-browser/browsers/chrome-158.0.8127.88/chrome');
     mkdirSync(join(home, '.agent-browser/browsers/chrome-158.0.8127.88'), { recursive: true });
     writeFileSync(browser, '#!/bin/sh\nexit 0\n', { mode: 0o755 });
@@ -122,7 +123,7 @@ test('upgrade and conflict preflight are atomic in both scopes', { timeout: 1200
       assert.match(upgraded.stdout, /shakedown installed/);
       // The owned adapter path is now the rendered Claude tester role agent.
       const ompAgents = join(target, target === home ? '.omp/agent/agents' : '.omp/agents');
-      for (const role of ['scenario', 'tester', 'verifier']) {
+      for (const role of ['scenario', 'tester', 'verifier', 'planner']) {
         for (const dir of [join(target, '.claude/agents'), ompAgents]) {
           const text = readFileSync(join(dir, `shakedown-${role}.md`), 'utf8');
           assert.match(text, new RegExp(`^name: shakedown-${role}$`, 'm'));
@@ -131,6 +132,22 @@ test('upgrade and conflict preflight are atomic in both scopes', { timeout: 1200
       }
       assert.match(readFileSync(adapter, 'utf8'), /^model: sonnet$/m);
       assert.match(readFileSync(join(ompAgents, 'shakedown-verifier.md'), 'utf8'), /^tools: Read, Glob, Grep\nmodel: \["@slow", "@default"\]$/m);
+      // Antigravity, written only because ~/.gemini/config is a real directory here: a project
+      // install reuses the canonical .agents/skills copy; a user install links
+      // ~/.gemini/config/skills/shakedown. Role agents use Antigravity tool names and models.
+      const agyAgents = join(target, target === home ? '.gemini/config/agents' : '.agents/agents');
+      for (const role of ['scenario', 'tester', 'verifier', 'planner']) {
+        const text = readFileSync(join(agyAgents, `shakedown-${role}.md`), 'utf8');
+        assert.match(text, new RegExp(`^name: shakedown-${role}$`, 'm'));
+        assert.match(text, /^subagent: true$/m);
+        assert.doesNotMatch(text, /^tier:/m);
+      }
+      assert.match(readFileSync(join(agyAgents, 'shakedown-verifier.md'), 'utf8'), /^model: pro$/m);
+      // The installer links to the resolved target; tmpdir() itself can sit behind a symlink.
+      if (target === home) assert.equal(readlinkSync(join(home, '.gemini/config/skills/shakedown')), join(realpathSync(home), '.agents/skills/shakedown'));
+      else assert.equal(existsSync(join(project, '.gemini')), false);
+      assert.match(upgraded.stdout, /Antigravity \(experimental; symlink discovery unverified\)/);
+      assert.doesNotMatch(upgraded.stdout, /Antigravity paths skipped/);
       const backup = readdirSync(target).find(name => name.startsWith('.shakedown-backup-'));
       assert.ok(backup);
       assert.equal(readFileSync(join(target, backup, '.claude__agents__shakedown-tester.md'), 'utf8'), 'edited adapter\n');
@@ -179,6 +196,74 @@ test('upgrade and conflict preflight are atomic in both scopes', { timeout: 1200
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
+test('Antigravity paths are skipped without a real ~/.gemini/config', { timeout: 180000 }, () => {
+  const root = mkdtempSync(join(tmpdir(), 'shakedown antigravity '));
+  try {
+    const home = join(root, 'home'), project = join(root, 'project'), real = join(root, 'real-gemini');
+    mkdirSync(home); mkdirSync(project); mkdirSync(real);
+    const browser = join(home, '.agent-browser/browsers/chrome-158.0.8127.88/chrome');
+    mkdirSync(join(home, '.agent-browser/browsers/chrome-158.0.8127.88'), { recursive: true });
+    writeFileSync(browser, '#!/bin/sh\nexit 0\n', { mode: 0o755 });
+    const installerPath = fileURLToPath(new URL('../install.sh', import.meta.url));
+    const call = (...args) => spawnSync('bash', [installerPath, ...args], { env: { ...process.env, HOME: home }, encoding: 'utf8' });
+    // A dotfiles-style ~/.gemini symlink is not a real directory: nothing is written through it.
+    mkdirSync(join(real, 'config'), { recursive: true });
+    symlinkSync(real, join(home, '.gemini'));
+    const linked = call(project);
+    assert.equal(linked.status, 0, linked.stderr);
+    assert.match(linked.stdout, /Notice: Antigravity paths skipped/);
+    assert.equal(existsSync(join(project, '.agents/agents')), false);
+    assert.deepEqual(readdirSync(join(real, 'config')), []);
+    // Without ~/.gemini a user install creates nothing there and still serves other runtimes.
+    rmSync(join(home, '.gemini'));
+    const missing = call('--user');
+    assert.equal(missing.status, 0, missing.stderr);
+    assert.match(missing.stdout, /Notice: Antigravity paths skipped/);
+    assert.equal(existsSync(join(home, '.gemini')), false);
+    assert.equal(existsSync(join(home, '.claude/skills/shakedown')), true);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('a symlinked Antigravity skills or agents directory skips Antigravity and installs the rest', { timeout: 240000 }, () => {
+  const root = mkdtempSync(join(tmpdir(), 'shakedown antigravity parents '));
+  try {
+    const home = join(root, 'home'), project = join(root, 'project'), elsewhere = join(root, 'elsewhere');
+    mkdirSync(home); mkdirSync(project); mkdirSync(elsewhere);
+    mkdirSync(join(home, '.gemini/config'), { recursive: true });
+    const browser = join(home, '.agent-browser/browsers/chrome-158.0.8127.88/chrome');
+    mkdirSync(join(home, '.agent-browser/browsers/chrome-158.0.8127.88'), { recursive: true });
+    writeFileSync(browser, '#!/bin/sh\nexit 0\n', { mode: 0o755 });
+    const installerPath = fileURLToPath(new URL('../install.sh', import.meta.url));
+    const call = (...args) => spawnSync('bash', [installerPath, ...args], { env: { ...process.env, HOME: home }, encoding: 'utf8' });
+    // Every entry below a directory, without following links, so a write through a link shows up
+    // in the link target's own listing instead.
+    const listing = dir => readdirSync(dir, { recursive: true }).sort();
+    const expectSkipped = (result, target) => {
+      assert.equal(result.status, 0, result.stderr);
+      assert.match(result.stdout, /shakedown installed/);
+      assert.match(result.stdout, /Notice: Antigravity paths skipped/);
+      assert.doesNotMatch(result.stdout, /Antigravity \(experimental/);
+      assert.equal(readlinkSync(join(target, '.claude/skills/shakedown')), join(realpathSync(target), '.agents/skills/shakedown'));
+      assert.match(readFileSync(join(target, '.claude/agents/shakedown-tester.md'), 'utf8'), /^name: shakedown-tester$/m);
+    };
+    for (const name of ['skills', 'agents']) {
+      const outside = join(elsewhere, name), linked = join(home, '.gemini/config', name);
+      mkdirSync(outside); symlinkSync(outside, linked);
+      const before = listing(join(home, '.gemini'));
+      expectSkipped(call('--user'), home);
+      assert.deepEqual(listing(join(home, '.gemini')), before, `nothing is written under ~/.gemini with ${name} linked`);
+      assert.deepEqual(readdirSync(outside), [], `nothing is written through the ${name} link`);
+      rmSync(linked);
+    }
+    // In a project the Antigravity role agents go to .agents/agents; a link there is skipped too.
+    const projectAgents = join(elsewhere, 'project-agents');
+    mkdirSync(projectAgents); mkdirSync(join(project, '.agents')); symlinkSync(projectAgents, join(project, '.agents/agents'));
+    expectSkipped(call(project), project);
+    assert.deepEqual(readdirSync(projectAgents), []);
+    assert.deepEqual(listing(join(home, '.gemini')), ['config']);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
 test('provision failure leaves no active package', () => {
   const root = mkdtempSync(join(tmpdir(), 'shakedown failure '));
   try {
@@ -221,5 +306,27 @@ test('edits during provisioning are protected or persistently backed up with for
     const backup = readdirSync(project).find(name => name.startsWith('.shakedown-backup-'));
     assert.ok(backup);
     assert.equal(readFileSync(join(project, backup, '.claude__agents__shakedown-tester.md'), 'utf8'), 'concurrent edit');
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('installer accepts the newest installed Chrome for Testing build', { timeout: 120000 }, () => {
+  const root = mkdtempSync(join(tmpdir(), 'shakedown browser build '));
+  try {
+    const home = join(root, 'home'), project = join(root, 'project');
+    mkdirSync(home); mkdirSync(project);
+    const cache = join(home, '.agent-browser/browsers');
+    // agent-browser launches the first chrome-* directory in descending name order; a build
+    // without an executable is not usable, so the newest usable one here is 160.
+    for (const [build, usable] of [['chrome-153.0.8010.36', true], ['chrome-160.0.0.0', true], ['chrome-170.0.0.0', false]]) {
+      mkdirSync(join(cache, build), { recursive: true });
+      if (usable) writeFileSync(join(cache, build, 'chrome'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
+    }
+    // Never download a real browser here: stand in for `scripts/ab install` and record the call.
+    const hook = join(root, 'no-browser-install.cjs');
+    writeFileSync(hook, `const cp = require('node:child_process'); const original = cp.spawnSync; cp.spawnSync = function (cmd, args) { if (String(cmd).endsWith('/scripts/ab') && args[0] === 'install') { console.log('unexpected browser install'); return { status: 0 }; } return original.apply(this, arguments); }; require('node:module').syncBuiltinESMExports();\n`);
+    const result = spawnSync('bash', [fileURLToPath(new URL('../install.sh', import.meta.url)), project], { env: { ...process.env, HOME: home, NODE_OPTIONS: `--require="${hook}"` }, encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /Skipped browser install: chrome-160\.0\.0\.0/);
+    assert.doesNotMatch(result.stdout, /unexpected browser install/);
   } finally { rmSync(root, { recursive: true, force: true }); }
 });

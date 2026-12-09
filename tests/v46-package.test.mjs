@@ -37,13 +37,17 @@ test('installer selects the 4.6 runtime payload and excludes author material', (
   assert.equal(accepts(source, source), true);
   walk(source);
   assert.deepEqual([...copied].sort(), [...stamped].sort(), 'installer copy and stamp selections differ');
-  for (const path of ['references/config.schema.json', 'references/config.md', 'scripts/config.mjs']) {
+  for (const path of ['references/config.schema.json', 'references/config.md', 'scripts/config.mjs', 'scripts/runtimes.mjs', 'scripts/doctor.mjs', 'references/planner.md', 'references/plan.schema.json', 'scripts/validate-plan.mjs', 'scripts/render-plan.mjs', 'scripts/markdown-literal.mjs']) {
     assert.ok(stamped.has(path), `runtime payload missing ${path}`);
   }
   assert.match(readFileSync(join(source, 'scripts/config.mjs'), 'utf8'), /isEntrypoint\(import\.meta\.url\)/, 'config script must expose a Node CLI');
   for (const path of stamped) {
     assert.doesNotMatch(path, /^(?:tests|eval|evals|artifacts)(?:\/|$)|^scripts\/tests(?:\/|$)/, `author-only file shipped: ${path}`);
   }
+  // A skill directory that holds .claude-plugin/plugin.json loads in Claude Code as a
+  // skills-directory plugin, so the installed copy must not carry the plugin manifest.
+  assert.equal(stamped.has('.claude-plugin/plugin.json'), false, 'plugin manifest must not ship in the installed skill');
+  assert.equal(accepts(source, join(source, '.claude-plugin')), false);
   assert.equal(accepts(source, join(source, 'evals')), false);
   assert.equal(accepts(source, join(source, 'scripts/tests')), false);
 });

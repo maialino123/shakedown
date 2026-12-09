@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { validateReport } from './validate-report.mjs';
+import { literal } from './markdown-literal.mjs';
 
 try {
   const args = Object.fromEntries(Array.from({length:(process.argv.length-2)/2},(_,i)=>[process.argv[2+i*2],process.argv[3+i*2]]));
@@ -10,14 +11,6 @@ try {
   if (errors.length) throw new Error(JSON.stringify(errors));
   const esc = value => String(value ?? '').replaceAll('|','\\|').replaceAll('\n',' ');
   const links = paths => paths.map(p => `[${esc(p)}](${p.split('/').map(segment => encodeURIComponent(segment).replaceAll('(', '%28').replaceAll(')', '%29')).join('/')})`).join(', ') || '—';
-  const literal = value => {
-    const text = value == null ? '—' : typeof value === 'string' ? value : JSON.stringify(value);
-    return text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-      .replaceAll('|','&#124;').replaceAll('\n','<br>').replaceAll('\r','')
-      .replaceAll('\\','&#92;').replaceAll('`','&#96;').replaceAll('*','&#42;')
-      .replaceAll('_','&#95;').replaceAll('[','&#91;').replaceAll(']','&#93;')
-      .replaceAll('!','&#33;').replaceAll('~','&#126;');
-  };
   const literalLinks = paths => paths.map(p => `[${literal(p)}](${p.split('/').map(segment => encodeURIComponent(segment).replaceAll('(', '%28').replaceAll(')', '%29')).join('/')})`).join(', ') || '—';
   const executed = report.coverage.filter(p => ['passed','failed'].includes(p.status)).length;
   const lines = [`# Shakedown report: ${esc(report.run_id)}`, '', `Operation: ${esc(report.operation)} | Target: ${esc(report.target_kind)} | Revision: ${esc(report.revision ?? 'unavailable')}`, '', `Environment: ${esc(report.environment)} | Identity: ${esc(report.identity)}`, '', `Auth: ${esc(report.auth.mode)} | Environment: ${esc(report.auth.environment_class)} | In scope: ${report.auth.auth_in_scope} | Note: ${esc(report.auth.note)}`, '', `## Coverage`, '', `Status: **${report.status}**; executed ${executed} / ${report.coverage.length} pairs.`, '', '| Check | Viewport | Status | Evidence |', '| --- | --- | --- | --- |'];

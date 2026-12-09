@@ -34,6 +34,8 @@ test('missing local dependency fails clearly without global fallback', t => {
   const result = spawnSync(ab, ['--version'], { cwd: root, encoding: 'utf8', env: { ...process.env, PATH: `${global}:${process.env.PATH}` } });
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /local.*agent-browser|agent-browser.*local/i);
+  assert.match(result.stderr, /scripts\/doctor\.mjs --fix/);
+  assert.match(result.stderr, /ask the user, then run: node .*\/scripts\/doctor\.mjs --fix/);
   assert.doesNotMatch(result.stdout, /GLOBAL_FALLBACK/);
 });
 test('refuses close --all in any position without launching the browser', t => {

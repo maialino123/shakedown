@@ -10,10 +10,11 @@ const references = {
   'measurements.md': 'skill/shakedown/references/measurements.md',
   'design.md': 'skill/shakedown/references/design.md',
   'vision.md': 'skill/shakedown/references/vision.md',
+  'planner.md': 'skill/shakedown/references/planner.md',
 };
 const sources = Object.fromEntries(Object.entries(references).map(([name, path]) => [name, read(path)]));
 const browser = sources['browser-and-auth.md'];
-const readme = read('README.md');
+const nonInteractiveGuide = read('site/src/content/docs/guides/non-interactive-runs.md');
 const spans = text => [...text.matchAll(/`([^`]+)`/g)].map(m => m[1]);
 const blocks = text => [...text.matchAll(/```[^\n]*\n([\s\S]*?)```/g)]
   .flatMap(m => m[1].split('\n').map(line => line.trim()).filter(line => line && !line.startsWith('#')));
@@ -79,8 +80,8 @@ test('measurement references run probes as one literal-path node command', () =>
   assert.match(sources['vision.md'], /<active-skill-dir>\/scripts\/ab --session "<run-session>" screenshot "<run>\/screen\.png"/);
 });
 
-test('README documents the Claude Code allowlist for non-interactive runs', () => {
-  assert.match(readme, /### Non-interactive permissions/);
-  assert.match(readme, /Bash\(<skill-dir>\/scripts\/ab:\*\)/);
-  assert.match(readme, /Bash\(node <skill-dir>\/scripts\/\*\)/);
+test('docs site documents the Claude Code allowlist for non-interactive runs', () => {
+  assert.match(nonInteractiveGuide, /^## Non-interactive permissions$/m);
+  assert.match(nonInteractiveGuide, /Bash\(<skill-dir>\/scripts\/ab:\*\)/);
+  assert.match(nonInteractiveGuide, /Bash\(node <skill-dir>\/scripts\/\*\)/);
 });

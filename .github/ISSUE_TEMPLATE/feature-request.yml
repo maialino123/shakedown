@@ -1,0 +1,44 @@
+name: Feature request
+description: Propose a change that would have helped in a real QA run.
+title: "feat: "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please read [ROADMAP.md](https://github.com/maialino123/shakedown/blob/main/ROADMAP.md) first; your idea may already be planned or explicitly out of scope.
+
+        Shakedown keeps the user as the one who accepts the scope of a run. Proposals that skip or automate that acceptance will not be taken up.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What got in your way during a real QA run? Describe the situation, not the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: What should Shakedown do instead?
+    validations:
+      required: true
+  - type: dropdown
+    id: runtime
+    attributes:
+      label: Agent runtimes affected
+      multiple: true
+      options:
+        - Claude Code
+        - Antigravity (experimental)
+        - Codex
+        - omp
+    validations:
+      required: false
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Current workaround
+      description: How do you work around this today, if at all?
+    validations:
+      required: false
