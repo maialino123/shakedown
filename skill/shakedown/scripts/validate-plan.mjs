@@ -33,10 +33,17 @@ export function validatePlan(plan) {
   plan.gaps.forEach((gap, i) => {
     gap.blocks.forEach((id, j) => { if (!checks.has(id)) error(`/gaps/${i}/blocks/${j}`, `unknown proposed check id ${id}`); });
   });
-  // Absolute and home-relative paths would put machine details into a shared artifact.
+  // Absolute, home-relative and file: paths would put machine details into a shared artifact.
+  const machinePath = value => /^(\/|~|[A-Za-z]:[\\/]|file:)/i.test(value);
   plan.requirement_sources.forEach((source, i) => {
-    if (/^(\/|~|[A-Za-z]:[\\/])/.test(source.citation.location)) error(`/requirement_sources/${i}/citation/location`, 'citation location must be relative or a URL');
+    if (machinePath(source.citation.location)) error(`/requirement_sources/${i}/citation/location`, 'citation location must be relative or a URL');
   });
+  if (machinePath(plan.readiness.app.evidence)) error('/readiness/app/evidence', 'evidence must be relative to the run directory');
+  // The schema checks the shape of the timestamp; a date such as month 13 or 30 February only
+  // fails when it is read back.
+  const created = Date.parse(plan.created_at);
+  if (Number.isNaN(created) || new Date(created).toISOString().slice(0, 19) !== plan.created_at.slice(0, 19)) error('/created_at', 'created_at must be a valid UTC date and time');
+  if ((plan.author.agent === null) !== (plan.author.mechanism === 'main')) error('/author/agent', 'author.agent must be null exactly when author.mechanism is main');
   return errors;
 }
 

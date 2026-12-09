@@ -55,12 +55,40 @@ test('semantic rules keep the plan consistent', () => {
     [p => p.gaps.push({ id: 'G1', area: 'data', description: 'x', question: null, blocks: ['P7'] }), 'unknown proposed check id P7'],
     [p => p.requirement_sources[0].citation.location = '/home/someone/spec.md', 'citation location must be relative or a URL'],
     [p => p.requirement_sources[0].citation.location = '~/spec.md', 'citation location must be relative or a URL'],
-    [p => p.requirement_sources[0].citation.location = 'C:\\spec.md', 'citation location must be relative or a URL']
+    [p => p.requirement_sources[0].citation.location = 'C:\\spec.md', 'citation location must be relative or a URL'],
+    [p => p.requirement_sources[0].citation.location = 'file:///home/someone/spec.md', 'citation location must be relative or a URL'],
+    [p => p.requirement_sources[0].citation.location = 'FILE:spec.md', 'citation location must be relative or a URL'],
+    [p => p.readiness.app.evidence = '/home/someone/run/evidence/preflight.json', 'evidence must be relative to the run directory'],
+    [p => p.readiness.app.evidence = '~/run/evidence/preflight.json', 'evidence must be relative to the run directory'],
+    [p => p.readiness.app.evidence = 'C:\\run\\preflight.json', 'evidence must be relative to the run directory'],
+    [p => p.readiness.app.evidence = 'file:///home/someone/preflight.json', 'evidence must be relative to the run directory'],
+    [p => p.created_at = '2026-13-45T99:99:99Z', 'created_at must be a valid UTC date and time'],
+    [p => p.created_at = '2026-02-30T10:00:00Z', 'created_at must be a valid UTC date and time'],
+    [p => p.author = { agent: null, mechanism: 'generic-agent' }, 'author.agent must be null exactly when author.mechanism is main'],
+    [p => p.author = { agent: null, mechanism: 'role-agent' }, 'author.agent must be null exactly when author.mechanism is main'],
+    [p => p.author = { agent: 'shakedown-planner', mechanism: 'main' }, 'author.agent must be null exactly when author.mechanism is main']
   ];
   for (const [change, expected] of cases) {
     const errors = validatePlan(mutated(change));
     assert.ok(errors.some(e => e.message.includes(expected)), `${expected}: ${JSON.stringify(errors)}`);
   }
+});
+
+test('main as author, relative evidence and a valid leap day pass', () => {
+  const p = mutated(p => {
+    p.author = { agent: null, mechanism: 'main' };
+    p.created_at = '2028-02-29T23:59:59.250Z';
+    p.readiness.app.evidence = 'evidence/preflight-cart.json';
+  });
+  assert.deepEqual(validatePlan(p), []);
+});
+
+test('the author line names the mechanism that actually wrote the plan', () => {
+  const byMain = renderPlan(mutated(p => p.author = { agent: null, mechanism: 'main' }));
+  assert.match(byMain, /^Created: 2026-12-09T10:00:00Z \| Author: main$/m);
+  assert.doesNotMatch(byMain, /main \(main\)/);
+  assert.match(renderPlan(plan()), /^Created: 2026-12-09T10:00:00Z \| Author: shakedown-planner \(role-agent\)$/m);
+  assert.match(renderPlan(mutated(p => p.author = { agent: 'general-purpose', mechanism: 'generic-agent' })), /^Created: 2026-12-09T10:00:00Z \| Author: general-purpose \(generic-agent\)$/m);
 });
 
 test('incomplete readiness is recorded, not forced into gaps', () => {
@@ -124,10 +152,27 @@ test('plan text cannot inject markdown or HTML', () => {
     p.requirement_sources[0].citation.quote = tricky;
     p.proposed_checks[0].reason = tricky;
     p.deliberately_excluded[0].subject = tricky;
+    p.gaps.push({ id: 'G1', area: 'data', description: tricky, question: tricky, blocks: ['P1'] });
+    p.readiness.app.evidence = tricky;
+    p.readiness.auth.note = tricky;
+    p.readiness.data.note = tricky;
+    p.author.agent = tricky;
   });
+  assert.deepEqual(validatePlan(p), []);
   const md = renderPlan(p);
   for (const escaped of ['&#91;link&#93;', '&#33;&#91;image&#93;', '&#96;code&#96;', '&lt;b&gt;html&lt;/b&gt;', '&#124;', '<br>']) assert.ok(md.includes(escaped), escaped);
   assert.ok(md.split('\n')[0].includes('&#91;link&#93;'));
+  const section = (from, to) => md.slice(md.indexOf(from), md.indexOf(to));
+  const author = md.split('\n').find(line => line.startsWith('Created: '));
+  const readiness = section('## Readiness', '## What is missing'), gaps = section('## What is missing', '## Proposed checks');
+  assert.ok(author.includes('&#91;link&#93;') && author.includes('&lt;b&gt;'), author);
+  for (const row of ['| App |', '| Authentication |', '| Data and mocks |']) {
+    const line = readiness.split('\n').find(l => l.startsWith(row));
+    assert.ok(line.includes('&#91;link&#93;') && line.includes('&lt;b&gt;'), line);
+  }
+  const gapRow = gaps.split('\n').find(l => l.startsWith('| G1 |'));
+  assert.equal(gapRow.split('&#91;link&#93;').length - 1, 2, gapRow);
+  assert.equal(gapRow.split(' | ').length, 5, 'escaped pipes keep the gap row at five cells');
   assert.ok(!md.includes('<b>'));
   assert.ok(!md.includes('[link]('));
 });

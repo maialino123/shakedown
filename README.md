@@ -44,7 +44,7 @@ cd shakedown
 ./install.sh --user                           # every project for this user
 ```
 
-Plugin installs follow `main` and are not pinned to a release. Installed with `install.sh`, the skill runs as `/shakedown`; through the Claude Code plugin it runs as `/shakedown:shakedown` (to be confirmed on the first real install). On first use the skill runs `doctor` and asks you before it runs `--fix`; to check by hand, run `node <skill-dir>/scripts/doctor.mjs`. Details for each runtime: [Install](https://maialino123.github.io/shakedown/get-started/install/).
+Plugins install from the repository's default branch. Claude Code updates an installed plugin when the version in its manifest changes and you update the plugin, or turn on automatic updates. After the plugin is updated, `doctor` may report missing dependencies again; run `--fix` again after you agree. Installed with `install.sh`, the skill runs as `/shakedown`; through the Claude Code plugin it runs as `/shakedown:shakedown` (to be confirmed on the first real install). On first use the skill runs `doctor` and asks you before it runs `--fix`; to check by hand, run `node <skill-dir>/scripts/doctor.mjs`. Details for each runtime: [Install](https://maialino123.github.io/shakedown/get-started/install/).
 
 ## Quick start
 

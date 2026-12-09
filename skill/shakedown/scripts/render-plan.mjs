@@ -16,11 +16,12 @@ const priorityOrder = { P1: 1, P2: 2, P3: 3 };
 
 export function renderPlan(plan) {
   const { app, auth, data } = plan.readiness;
-  const author = plan.author.agent === null ? 'main' : literal(plan.author.agent);
+  // Main writing the plan itself is named once; a delegated worker is named with its mechanism.
+  const author = plan.author.mechanism === 'main' ? 'main' : `${literal(plan.author.agent)} (${literal(plan.author.mechanism)})`;
   const checks = [...plan.proposed_checks].sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority]);
   const lines = [
     `# Shakedown plan: ${literal(plan.operation)} ${literal(plan.target)}`, '',
-    `Created: ${literal(plan.created_at)} | Author: ${author} (${literal(plan.author.mechanism)})`, '',
+    `Created: ${literal(plan.created_at)} | Author: ${author}`, '',
     'This plan is a proposal. The user accepts the scope in the scope lock; the plan is neither a lock nor product authority.', '',
     '## Requirement sources', '',
     ...table(['ID', 'Kind', 'Title', 'Citation', 'Quote'], plan.requirement_sources,

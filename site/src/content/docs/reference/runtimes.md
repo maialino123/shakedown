@@ -27,4 +27,4 @@ Antigravity support is experimental. No complete run has been recorded yet, and 
 
 ## Plugin channel
 
-Plugin installs, for Claude Code and for Antigravity, follow the `main` branch. They are not pinned to a release.
+Plugin installs, for Claude Code and for Antigravity, come from the repository's default branch. Claude Code updates an installed plugin when the version in its manifest changes and the user updates the plugin, or turns on automatic updates. After a plugin is updated, `doctor` may report missing dependencies again; run `doctor --fix` again after the user agrees.
