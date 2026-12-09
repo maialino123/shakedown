@@ -123,7 +123,7 @@ test('upgrade and conflict preflight are atomic in both scopes', { timeout: 1200
       assert.match(upgraded.stdout, /shakedown installed/);
       // The owned adapter path is now the rendered Claude tester role agent.
       const ompAgents = join(target, target === home ? '.omp/agent/agents' : '.omp/agents');
-      for (const role of ['scenario', 'tester', 'verifier']) {
+      for (const role of ['scenario', 'tester', 'verifier', 'planner']) {
         for (const dir of [join(target, '.claude/agents'), ompAgents]) {
           const text = readFileSync(join(dir, `shakedown-${role}.md`), 'utf8');
           assert.match(text, new RegExp(`^name: shakedown-${role}$`, 'm'));
@@ -136,7 +136,7 @@ test('upgrade and conflict preflight are atomic in both scopes', { timeout: 1200
       // install reuses the canonical .agents/skills copy; a user install links
       // ~/.gemini/config/skills/shakedown. Role agents use Antigravity tool names and models.
       const agyAgents = join(target, target === home ? '.gemini/config/agents' : '.agents/agents');
-      for (const role of ['scenario', 'tester', 'verifier']) {
+      for (const role of ['scenario', 'tester', 'verifier', 'planner']) {
         const text = readFileSync(join(agyAgents, `shakedown-${role}.md`), 'utf8');
         assert.match(text, new RegExp(`^name: shakedown-${role}$`, 'm'));
         assert.match(text, /^subagent: true$/m);

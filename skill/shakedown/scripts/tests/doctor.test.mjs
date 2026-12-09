@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { chmodSync, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -77,7 +77,9 @@ test('a ready skill passes, names the Chrome build and lists each install once w
   assert.match(result.stdout, /^ok\s+wrapper: agent-browser 0\.45\.0$/m);
   assert.match(result.stdout, /^ok\s+installs: 2 copies$/m);
   assert.match(result.stdout, /^ {6}- ~\/skills\/shakedown, user scope: Claude Code$/m);
-  assert.match(result.stdout, /^ {6}- <project>\/\.agents\/skills\/shakedown, project scope: Claude Code, Codex, omp, Antigravity \(experimental\); role agents Claude Code 1\/3$/m);
+  // The denominator is the number of role agent templates the skill copy ships.
+  const templates = readdirSync(join(skill, 'templates/agents')).filter(name => name.endsWith('.md')).length;
+  assert.match(result.stdout, new RegExp(`^ {6}- <project>\\/\\.agents\\/skills\\/shakedown, project scope: Claude Code, Codex, omp, Antigravity \\(experimental\\); role agents Claude Code 1\\/${templates}$`, 'm'));
   assert.doesNotMatch(result.stdout, /\.claude\/skills\/shakedown/, 'a linked copy is listed once, at its resolved path');
   assert.match(result.stdout, /^All checks passed\.$/m);
   assert.ok(!result.stdout.includes(root), 'output must not reveal an absolute path');

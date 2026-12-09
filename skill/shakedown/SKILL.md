@@ -19,6 +19,7 @@ Figma link → load [design](references/design.md).
 | `pr` | [PR workflow](references/pr.md) |
 | `explore [domain]` | [Explore](references/explore.md) |
 | `--interview` | [PR](references/pr.md), [explore](references/explore.md) |
+| `--plan` | [Planner](references/planner.md) |
 | `--codify` | [Codification](references/codify.md) |
 | `--issue` | [Issue publication](references/issue.md) |
 | `--scenarios [--iterations N \| --saturation] [--focus <dimension>]` | [Scenario discovery](references/scenario.md) |
@@ -42,6 +43,8 @@ Figma link → load [design](references/design.md).
 | `context.mjs` | [PR](references/pr.md), [explore](references/explore.md) |
 | `validate-report.mjs` | [Evidence](references/evidence-report.md) |
 | `render-report.mjs` | [Evidence](references/evidence-report.md) |
+| `validate-plan.mjs` | [Planner](references/planner.md) |
+| `render-plan.mjs` | [Planner](references/planner.md) |
 | `ab` | [Browser and auth](references/browser-and-auth.md) |
 | `config.mjs` | [Configuration](references/config.md) |
 | `doctor.mjs` | [Browser and auth](references/browser-and-auth.md): setup check; `--fix` installs what is missing |
@@ -68,7 +71,9 @@ Before asking for acceptance, write the draft lock in the run and run `node <ski
 
 Use a unique run directory under the project's QA-artifact convention or `artifacts/shakedown/<run-id>/`. Load [evidence and report](references/evidence-report.md) and [tester prompt](references/tester-prompt.md). Reports are `schema_version: 5` with a validated `budget` anchored to the lock's `accepted_at`; v4 reports remain valid for archives. Delegate at most one tester when supported; otherwise explicitly assume that role. The tester writes the report files directly and returns paths. Keep evidence in the run, review and redact it before sharing, and close only owned browser sessions and resources.
 
-Unless delegation is off, dispatch each delegated role to its installed role agent (`shakedown-scenario`, `shakedown-tester` or `shakedown-verifier`) when the runtime lists it. An installer copy lists the bare name; the Claude Code plugin lists it with its plugin prefix, for example `shakedown:shakedown-tester`; either form is that role agent. These agents declare their own tools, as described in [configuration](references/config.md). Every worker packet asks the worker to end with `Status: DONE`, `BLOCKED` or `NEEDS_CONTEXT`. On `BLOCKED`, `NEEDS_CONTEXT`, or a handback that shows the worker lacked the tools for its role, confirm termination, then fix the packet once or perform the role in main; never resend the same packet.
+Unless delegation is off, dispatch each delegated role to its installed role agent (`shakedown-scenario`, `shakedown-tester`, `shakedown-verifier` or `shakedown-planner`) when the runtime lists it. An installer copy lists the bare name; the Claude Code plugin lists it with its plugin prefix, for example `shakedown:shakedown-tester`; either form is that role agent. These agents declare their own tools, as described in [configuration](references/config.md). Every worker packet asks the worker to end with `Status: DONE`, `BLOCKED` or `NEEDS_CONTEXT`. On `BLOCKED`, `NEEDS_CONTEXT`, or a handback that shows the worker lacked the tools for its role, confirm termination, then fix the packet once or perform the role in main; never resend the same packet.
+
+When planning applies (`pr --plan` or `explore --plan`), at most one read-only planner worker runs after route preflight and before the scope proposal, following [planner](references/planner.md); it returns the plan, and main saves it as `plan.json`, checks it with `validate-plan.mjs` and renders `plan.md` with `render-plan.mjs`. The plan is only a proposal, and the user still accepts the scope. Without `--plan`, neither operation loads the planner reference, starts a planner worker or creates a plan artifact.
 
 When scenario discovery applies (`pr --scenarios` or `explore --scenarios`), at most one pre-lock scenario worker may run first, following [scenario discovery](references/scenario.md); stop it before review, interview, lock or tester delegation. Without delegation support, main performs that pass as a separate step. `--scenarios` alone selects one-shot; add `--iterations N` (1–25) or `--saturation` for the corresponding bounded loop, and optionally `--focus <dimension>`. Never select a mode silently. Without `--scenarios`, neither operation loads the scenario reference, starts a scenario worker or creates a scenario artifact.
 

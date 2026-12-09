@@ -1,0 +1,105 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "operation", "target", "created_at", "author", "requirement_sources", "readiness", "gaps", "proposed_checks", "deliberately_excluded"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "operation": { "enum": ["pr", "explore"] },
+    "target": { "$ref": "#/definitions/text" },
+    "created_at": { "$ref": "#/definitions/timestamp" },
+    "author": {
+      "type": "object", "additionalProperties": false,
+      "required": ["agent", "mechanism"],
+      "properties": {
+        "agent": { "anyOf": [{ "$ref": "#/definitions/text" }, { "type": "null" }] },
+        "mechanism": { "enum": ["role-agent", "generic-agent", "main"] }
+      }
+    },
+    "requirement_sources": { "type": "array", "items": { "$ref": "#/definitions/requirementSource" } },
+    "readiness": {
+      "type": "object", "additionalProperties": false,
+      "required": ["app", "auth", "data"],
+      "properties": {
+        "app": {
+          "type": "object", "additionalProperties": false,
+          "required": ["status", "url", "evidence"],
+          "properties": {
+            "status": { "enum": ["reachable", "unreachable", "unknown"] },
+            "url": { "anyOf": [{ "type": "string", "pattern": "^https?://" }, { "type": "null" }] },
+            "evidence": { "$ref": "#/definitions/text" }
+          }
+        },
+        "auth": {
+          "type": "object", "additionalProperties": false,
+          "required": ["proposed_mode", "environment_class", "auth_in_scope", "note"],
+          "properties": {
+            "proposed_mode": { "enum": ["none", "real-flow", "mail-catcher", "human-profile", "existing-bypass", "undecided"] },
+            "environment_class": { "enum": ["local", "staging", "production", "unknown"] },
+            "auth_in_scope": { "type": ["boolean", "null"] },
+            "note": { "$ref": "#/definitions/text" }
+          }
+        },
+        "data": {
+          "type": "object", "additionalProperties": false,
+          "required": ["status", "needs_simulation", "note"],
+          "properties": {
+            "status": { "enum": ["ready", "partial", "missing", "unknown"] },
+            "needs_simulation": { "type": "boolean" },
+            "note": { "$ref": "#/definitions/text" }
+          }
+        }
+      }
+    },
+    "gaps": { "type": "array", "items": { "$ref": "#/definitions/gap" } },
+    "proposed_checks": { "type": "array", "items": { "$ref": "#/definitions/proposedCheck" } },
+    "deliberately_excluded": { "type": "array", "items": { "$ref": "#/definitions/exclusion" } }
+  },
+  "definitions": {
+    "text": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "timestamp": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,3})?Z$" },
+    "requirementSource": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "kind", "title", "citation"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^R[1-9][0-9]*$" },
+        "kind": { "enum": ["pull-request", "ticket", "specification", "design", "documentation", "source", "user"] },
+        "title": { "$ref": "#/definitions/text" },
+        "citation": {
+          "type": "object", "additionalProperties": false,
+          "required": ["location", "quote"],
+          "properties": { "location": { "$ref": "#/definitions/text" }, "quote": { "$ref": "#/definitions/text" } }
+        }
+      }
+    },
+    "gap": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "area", "description", "question", "blocks"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^G[1-9][0-9]*$" },
+        "area": { "enum": ["requirement", "app", "auth", "data", "access", "tooling"] },
+        "description": { "$ref": "#/definitions/text" },
+        "question": { "anyOf": [{ "$ref": "#/definitions/text" }, { "type": "null" }] },
+        "blocks": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^P[1-9][0-9]*$" } }
+      }
+    },
+    "proposedCheck": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "title", "expectation", "type", "requirement_ids", "reason", "priority"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^P[1-9][0-9]*$" },
+        "title": { "$ref": "#/definitions/text" },
+        "expectation": { "$ref": "#/definitions/text" },
+        "type": { "enum": ["requirement", "observation"] },
+        "requirement_ids": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^R[1-9][0-9]*$" } },
+        "reason": { "$ref": "#/definitions/text" },
+        "priority": { "enum": ["P1", "P2", "P3"] }
+      }
+    },
+    "exclusion": {
+      "type": "object", "additionalProperties": false,
+      "required": ["subject", "reason"],
+      "properties": { "subject": { "$ref": "#/definitions/text" }, "reason": { "$ref": "#/definitions/text" } }
+    }
+  }
+}

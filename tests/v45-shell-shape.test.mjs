@@ -10,6 +10,7 @@ const references = {
   'measurements.md': 'skill/shakedown/references/measurements.md',
   'design.md': 'skill/shakedown/references/design.md',
   'vision.md': 'skill/shakedown/references/vision.md',
+  'planner.md': 'skill/shakedown/references/planner.md',
 };
 const sources = Object.fromEntries(Object.entries(references).map(([name, path]) => [name, read(path)]));
 const browser = sources['browser-and-auth.md'];
