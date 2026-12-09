@@ -51,6 +51,18 @@ Every command a reference teaches the agent is one command per shell call, with 
 
 Each release adds a `- X.Y.Z:` entry at the top of [CHANGELOG.md](CHANGELOG.md). `metadata.version` in `skill/shakedown/SKILL.md` must equal the newest release in the changelog, and a test fails when they drift apart. The version in each plugin manifest must equal that same version.
 
+## Docs site
+
+The documentation site is an Astro Starlight project in `site/`, with its own `package.json` and lockfile; the root test suite does not touch it. Pages live in `site/src/content/docs/`.
+
+```sh
+npm ci --prefix site
+npm run dev --prefix site
+npm run build --prefix site
+```
+
+The first command installs the site's dependencies, the second serves a local preview and the third builds it into `site/dist/`. The site is served under `/shakedown/`, and Astro does not add that prefix to links written in Markdown, so every internal link starts with `/shakedown/`, for example `/shakedown/reference/doctor/`. A change to `site/` is built on every pull request and deployed to GitHub Pages once it reaches `main`.
+
 ## Commits and pull requests
 
 - Open pull requests against `main`.

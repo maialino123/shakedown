@@ -1,0 +1,91 @@
+---
+title: Install
+description: What Shakedown needs, how to install it for each agent runtime, and how to check the install.
+sidebar:
+  order: 1
+---
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+## Requirements
+
+- Node.js 22 or newer, npm and Git.
+- Network access to the npm registry and `storage.googleapis.com` (about 190 MB for Chrome for Testing on first install).
+- An agent runtime that loads skills: Claude Code, omp, Codex or Antigravity (experimental).
+- Verified on macOS (arm64) and in CI on Ubuntu 24.04. Windows is unverified.
+
+## Install
+
+Pick your runtime. The tabs stay in step across pages.
+
+<Tabs syncKey="runtime">
+<TabItem label="Claude Code">
+
+Type this in a Claude Code session:
+
+```text
+/plugin install shakedown --marketplace maialino123/shakedown
+```
+
+The plugin follows the `main` branch and is not pinned to a release. Claude Code installs the skill's dependencies when it copies the plugin into its cache: a test install from a local marketplace path had them in place, while an install from the GitHub URL has not been checked yet.
+
+Through the plugin, the skill runs as `/shakedown:shakedown`. That name follows Claude Code's naming for plugin skills and is to be confirmed on the first real install. On first use the skill runs `doctor`; if something is still missing, it asks you before it runs `doctor --fix`.
+
+`install.sh` (see the Codex and omp tabs) also writes the Claude Code paths; installed that way, the skill runs as `/shakedown`.
+
+</TabItem>
+<TabItem label="Antigravity (experimental)">
+
+```sh
+agy plugin install https://github.com/maialino123/shakedown
+```
+
+The plugin follows the `main` branch and is not pinned to a release. It only copies files, so on first use the skill runs `doctor` and asks you before it runs `doctor --fix` to install its dependencies and the browser. In a test with a local copy of the plugin, the dependencies were missing after install; `doctor --fix` installed them and `doctor` then passed.
+
+Antigravity support is experimental: no complete run has been recorded yet, and the mapping of model tiers and tools for the role agents is inferred, not measured. If the plugin does not work for you, use `install.sh` instead; see [Runtimes](/shakedown/reference/runtimes/).
+
+</TabItem>
+<TabItem label="Codex">
+
+```sh
+git clone https://github.com/maialino123/shakedown.git
+cd shakedown
+./install.sh /absolute/path/to/your-project   # one project
+./install.sh --user                           # every project for this user
+```
+
+Then run the skill as `/shakedown`. Paths for each scope are in [Runtimes](/shakedown/reference/runtimes/).
+
+Codex's `workspace-write` sandbox blocks the browser's local socket; see [Runtimes](/shakedown/reference/runtimes/) for what browser steps need.
+
+</TabItem>
+<TabItem label="omp">
+
+```sh
+git clone https://github.com/maialino123/shakedown.git
+cd shakedown
+./install.sh /absolute/path/to/your-project   # one project
+./install.sh --user                           # every project for this user
+```
+
+Then run the skill as `/shakedown`. Paths for each scope are in [Runtimes](/shakedown/reference/runtimes/).
+
+</TabItem>
+</Tabs>
+
+## What install.sh does
+
+The installer copies the skill, installs its pinned dependencies (`agent-browser` 0.45.0) with `npm ci`, downloads Chrome for Testing into `~/.agent-browser` if it is missing, and writes the skill links and role agents for each runtime. The paths it writes for each runtime and scope are listed in [Runtimes](/shakedown/reference/runtimes/).
+
+Success ends with `shakedown installed`. Exit code 2 means a conflict: a file at a destination is not owned by a previous Shakedown install, or was edited. The installer never overwrites such a file on its own; review it, then rerun with `--force` only if you accept that the file is backed up and replaced. Rerunning on an unchanged install skips `npm ci` and the browser download.
+
+## Check the install
+
+Check the install from your project root with `node <printed Codex path>/scripts/doctor.mjs`: it exits 0, names the Chrome for Testing build in use and lists the installed copies, and `--fix` installs anything missing. For any channel, `node <skill-dir>/scripts/doctor.mjs` exits 0 when everything is in place and 1 when something is missing; `node <skill-dir>/scripts/doctor.mjs --fix` installs what is missing. The checks are described in [doctor](/shakedown/reference/doctor/).
+
+Then add `artifacts/shakedown/` to your project's `.gitignore` and start a new agent session so the runtime discovers the skill.
+
+## Update and uninstall
+
+**Update:** `git pull` in the clone and rerun the same install command. **Uninstall:** delete the skill directory and links listed in [Runtimes](/shakedown/reference/runtimes/) and the `shakedown-*.md` role agents. Leave the shared `~/.agent-browser` cache unless nothing else uses it.
+
+Plugin installs follow `main`; there is no pinned version.

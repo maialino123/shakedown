@@ -11,6 +11,7 @@ This file tracks the work that remains before Shakedown is ready for a wide laun
 - Any installed Chrome for Testing build is accepted.
 - A CI job that runs the real-browser tests on Linux.
 - An opt-in planner role for `/shakedown pr` and `/shakedown explore`, enabled with `--plan`.
+- Documentation site in `site/`, published to GitHub Pages from `main`.
 
 ## Next
 
