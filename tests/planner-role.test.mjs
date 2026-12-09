@@ -41,6 +41,11 @@ test('the planner is opt-in and the user still accepts the scope', () => {
   assert.match(planner, /never `accepted_by`/);
   assert.match(planner, /writes no files/);
   assert.match(planner, /main writes `<run>\/plan\.json`/);
+  // The planner has no clock, no shell and no web access: main must hand it what it cannot obtain.
+  assert.match(planner, /current UTC time for `created_at`/);
+  assert.match(planner, /`author` values/);
+  assert.match(planner, /full text of each requirement source/);
+  assert.match(planner, /relative to the run directory/);
   assert.ok(planner.split('\n').length <= 80);
   assert.ok(read('skill/shakedown/references/config.md').includes('shakedown-planner'));
   const ids = JSON.parse(read('skill/shakedown/evals/evals.json')).map(e => e.id);
