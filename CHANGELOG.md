@@ -18,7 +18,7 @@ Entries below 5.0.0 describe Testpilot, the private predecessor of Shakedown, an
   - `validate-report.mjs --lock <file> --artifacts <run>` checks a draft lock before acceptance against the structure report validation requires later: `trace_version: 1`, unique check IDs and viewports, `budget_seconds`, nonempty unique `scenario_ids`, valid exclusions, and every accepted scenario mapped to a check. `SKILL.md` requires this check before asking for acceptance and forbids editing an accepted lock to pass validation. In 2 of the 3 4.8.0 Milestones runs, main had amended the accepted lock after the tester's validation failed.
   - The default-path gate allows the one new position-anchored `SKILL.md` paragraph.
 
-- 4.8.0: **Installed role agents**, porting AgentKit's named-agent pattern.
+- 4.8.0: **Installed role agents**: named role agents with their own declared tools.
   - The installer renders `testpilot-scenario` (small tier; Read, Glob, Grep, Write), `testpilot-tester` (standard; Read, Write, Edit, Glob, Grep, Bash) and `testpilot-verifier` (strong; Read, Glob, Grep). They go to `.claude/agents` and `.omp/agents` in a project, or `~/.claude/agents` and `~/.omp/agent/agents` at user scope. The install stamp tracks them like the skill links, so an edited or unowned file is a conflict.
   - Unless delegation is off, main dispatches each role to its role agent. Workers end with `Status: DONE | BLOCKED | NEEDS_CONTEXT`. On `BLOCKED`, `NEEDS_CONTEXT` or a handback that shows missing tools, main fixes the packet once or performs the role itself, never resending the same packet.
   - Why: in all five Gitea benchmark runs, the delegated scenario and tester workers had no tools and main performed both roles. Reproduced with omp 19.4: a session started with `--no-tools` gives generic agents (`task`, `sonic`) no tools, while an agent file with its own `tools:` list keeps exactly those tools. That is why the strong-tier verifier, an agent file, kept working in those runs.
@@ -47,7 +47,7 @@ Entries below 5.0.0 describe Testpilot, the private predecessor of Shakedown, an
   - The 4.4 no-flag static gate reads the 4.4 instruction text from a pinned commit instead of the live tree, keeping its historical 4.3 comparison.
 
 - 4.4.0: **Opt-in bounded pre-lock scenario discovery.** PR and explore use all 12 discovery dimensions only with `--scenarios`; both retain their 4.3 paths without it. Default explore did not pass the matched consumer promotion gate. A read-only worker or separate main fallback proposes candidates; main validates and reviews them, and the user selects checks before lock. Existing tester and coverage contracts are unchanged.
-  - Align discovery with ak-scenario one-shot, explicitly bounded iterations and saturation modes, including per-situation novelty, rotation and a JSON iteration log.
+  - Scenario discovery offers one-shot, bounded iterations and saturation modes, with per-situation novelty, dimension rotation and a JSON iteration log.
 
 - 4.3.0: **Opt-in Figma design conformance.** An explicit frame link activates a read-only Figma MCP lock (no MCP: blocked), a user-accepted portable spec, a `design-properties` probe, deterministic `design-compare.mjs` rows, report validation and a Design conformance table. Without a link, behavior is unchanged.
   - Design probes capture placeholder copy and color and observed interactive states; unconfirmed states block comparison. Frame/viewport differences require an accepted reason in the lock.

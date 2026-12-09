@@ -13,5 +13,3 @@ licenses/chrome-profile-MIT.txt.
 Scenario discovery is adapted from autoresearch
 (https://github.com/uditgoenka/autoresearch), Copyright (c) 2026 Udit Goenka,
 licensed under MIT. See licenses/autoresearch-MIT.txt.
-
-The verifier brief adapts the counsel contract of AgentKit's kongming agent.
