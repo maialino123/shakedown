@@ -6,10 +6,11 @@ fi
 SOURCE_DIR=$(cd -- "$(dirname -- "$0")" && pwd -P)
 export SOURCE_DIR
 node --input-type=module - "$@" <<'NODE'
-import { lstatSync, realpathSync, mkdirSync, readFileSync, writeFileSync, readdirSync, cpSync, rmSync, renameSync, symlinkSync, readlinkSync, accessSync, constants } from 'node:fs';
+import { lstatSync, realpathSync, mkdirSync, readFileSync, writeFileSync, readdirSync, cpSync, rmSync, renameSync, symlinkSync, readlinkSync } from 'node:fs';
 import { resolve, join, dirname, relative, isAbsolute } from 'node:path';
 import { createHash, randomBytes } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
 
 const fail = (message, code = 1) => { console.error(message); process.exit(code); };
 const exists = p => { try { lstatSync(p); return true; } catch (e) { if (e.code === 'ENOENT') return false; throw e; } };
@@ -42,11 +43,14 @@ function run(cmd, args, cwd) {
 }
 try {
   if (Number(process.versions.node.split('.')[0]) < 22) fail('shakedown requires Node 22 or newer');
+  // The runtime table lives in the skill so doctor.mjs can use it from every install channel.
+  const { RUNTIMES, renderAgent, findBrowserBuild } = await import(pathToFileURL(join(process.env.SOURCE_DIR, 'skill/shakedown/scripts/runtimes.mjs')).href);
   const user = process.argv[2] === '--user', force = process.argv[3] === '--force';
+  const scope = user ? 'user' : 'project';
   if (user && !process.env.HOME) fail('HOME is required for user installation');
   const requested = resolve(user ? (process.env.HOME || '') : process.argv[2]);
   if (/[\r\n\x00]/.test(requested) || !exists(requested) || !lstatSync(requested).isDirectory() || lstatSync(requested).isSymbolicLink()) fail('target must be an existing real directory');
-  const target = realpathSync(requested), canonical = join(target, '.agents/skills/shakedown');
+  const target = realpathSync(requested), canonical = join(target, RUNTIMES.codex.skillPaths[scope]);
   const source = join(process.env.SOURCE_DIR, 'skill/shakedown'), stampFile = join(canonical, 'install-stamp.json');
   const previous = join(target, '.agents/skills/testpilot');
   if (exists(previous)) console.log(`Notice: an older Testpilot install remains at ${previous}; it is left in place. Remove it, its .claude/.omp skill links and testpilot-* role agents after migrating.`);
@@ -75,18 +79,18 @@ try {
     } catch { canonicalOwned = false; }
     if (!canonicalOwned && !force) fail('shakedown install conflict: canonical skill is unowned or modified', 2);
   }
-  const links = ['.claude/skills/shakedown', ...(user ? ['.omp/agent/skills/shakedown'] : [])];
-  // Role agents declare their own tools and tier model, so delegation keeps working when a
-  // session gives generic agents no tools. One template per role, rendered per runtime.
-  // omp has no standard-tier role: standard uses the built-in `task` role (omp's subagent
-  // model); each list falls back to the session default when the role is unset.
-  const tierModels = { claude: { small: 'haiku', standard: 'sonnet', strong: 'opus' }, omp: { small: '["@smol", "@default"]', standard: '["@task", "@default"]', strong: '["@slow", "@default"]' } };
-  const agentDirs = { claude: '.claude/agents', omp: user ? '.omp/agent/agents' : '.omp/agents' };
-  const agents = {};
-  for (const name of readdirSync(join(source, 'agents')).filter(n => n.endsWith('.md')).sort()) {
-    const text = readFileSync(join(source, 'agents', name), 'utf8'), tier = text.match(/^tier: (small|standard|strong)$/m)?.[1];
-    if (!tier) throw new Error(`invalid role agent template: ${name}`);
-    for (const [runtime, dir] of Object.entries(agentDirs)) agents[`${dir}/${name}`] = text.replace(/^tier: .+$/m, `model: ${tierModels[runtime][tier]}`);
+  // Runtimes this installer wires up besides the canonical Codex copy: each gets a skill link
+  // and one rendered role agent per template. Role agents declare their own tools and tier
+  // model, so delegation keeps working when a session gives generic agents no tools.
+  const wired = ['claude', 'omp'];
+  const links = [...new Set(wired.map(id => RUNTIMES[id].skillPaths[scope]))].filter(rel => join(target, rel) !== canonical);
+  const agentDirs = Object.fromEntries(wired.filter(id => RUNTIMES[id].agentDirs).map(id => [id, RUNTIMES[id].agentDirs[scope]]));
+  const agents = {}, templates = join(source, 'templates/agents');
+  for (const name of readdirSync(templates).filter(n => n.endsWith('.md')).sort()) {
+    const text = readFileSync(join(templates, name), 'utf8');
+    for (const [runtime, dir] of Object.entries(agentDirs)) {
+      try { agents[`${dir}/${name}`] = renderAgent(text, runtime); } catch (error) { throw new Error(`${error.message}: ${name}`); }
+    }
   }
   const items = [...links, ...Object.keys(agents)];
   const conflicts = new Set();
@@ -128,18 +132,8 @@ try {
       return wrapperVersion(path);
     } catch { return false; }
   }
-  const browserCache = join(process.env.HOME || target, '.agent-browser', 'browsers');
-  function browser() {
-    if (!exists(browserCache)) return null;
-    // agent-browser launches the first chrome-* build in descending name order; accept that same build.
-    for (const name of readdirSync(browserCache).filter(n => n.startsWith('chrome-')).sort().reverse()) {
-      for (const executable of ['chrome', 'chrome-linux64/chrome', 'chrome-win64/chrome.exe', 'Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing', 'chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing', 'chrome-mac-x64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing']) {
-        const path = join(browserCache, name, executable);
-        try { accessSync(path, constants.X_OK); return name; } catch {}
-      }
-    }
-    return null;
-  }
+  const browserHome = process.env.HOME || target, browserCache = join(browserHome, '.agent-browser', 'browsers');
+  const browser = () => findBrowserBuild(browserHome);
   const unchanged = canonicalOwned && old?.version === 2 && same(old.canonical, desired) && dependenciesPresent(canonical);
   const parent = dirname(canonical);
   mkdirSync(parent, { recursive: true });
@@ -205,7 +199,7 @@ try {
     }
     for (const entry of journal) if (!entry.permanent) rmSync(entry.destination, { recursive: true, force: true });
     if (backupCreated && !journal.some(entry => entry.permanent)) rmSync(backup, { recursive: true, force: true });
-    console.log(`Scope: ${user ? 'user' : 'project'}\nCodex: ${canonical}\nClaude: ${join(target, links[0])}\nomp: ${join(target, user ? links[1] : links[0])}\nRole agents: ${Object.values(agentDirs).map(dir => join(target, dir)).join(', ')}\nBrowser command: ${join(canonical, 'scripts/ab')}\nBrowser: ${foundBrowser}; cache: ${browserCache}`);
+    console.log(`Scope: ${user ? 'user' : 'project'}\nCodex: ${canonical}\nClaude: ${join(target, RUNTIMES.claude.skillPaths[scope])}\nomp: ${join(target, RUNTIMES.omp.skillPaths[scope])}\nRole agents: ${Object.values(agentDirs).map(dir => join(target, dir)).join(', ')}\nBrowser command: ${join(canonical, 'scripts/ab')}\nBrowser: ${foundBrowser}; cache: ${browserCache}`);
     console.log('For --codify, obtain approval before adding a Playwright runner to the product project.');
     console.log('shakedown installed');
   } finally { if (staged && exists(stage)) rmSync(stage, { recursive: true, force: true }); }

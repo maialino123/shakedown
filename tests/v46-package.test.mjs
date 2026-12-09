@@ -37,7 +37,7 @@ test('installer selects the 4.6 runtime payload and excludes author material', (
   assert.equal(accepts(source, source), true);
   walk(source);
   assert.deepEqual([...copied].sort(), [...stamped].sort(), 'installer copy and stamp selections differ');
-  for (const path of ['references/config.schema.json', 'references/config.md', 'scripts/config.mjs']) {
+  for (const path of ['references/config.schema.json', 'references/config.md', 'scripts/config.mjs', 'scripts/runtimes.mjs']) {
     assert.ok(stamped.has(path), `runtime payload missing ${path}`);
   }
   assert.match(readFileSync(join(source, 'scripts/config.mjs'), 'utf8'), /isEntrypoint\(import\.meta\.url\)/, 'config script must expose a Node CLI');
