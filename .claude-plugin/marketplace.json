@@ -1,0 +1,12 @@
+{
+  "name": "shakedown",
+  "description": "Evidence-first product QA for coding agents.",
+  "owner": { "name": "maialino123" },
+  "plugins": [
+    {
+      "name": "shakedown",
+      "source": "./skill/shakedown",
+      "description": "Verify changed web product behavior with an agreed scope, a real browser and a durable evidence report."
+    }
+  ]
+}

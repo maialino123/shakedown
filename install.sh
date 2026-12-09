@@ -17,7 +17,7 @@ const exists = p => { try { lstatSync(p); return true; } catch (e) { if (e.code 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const digest = p => hash(readFileSync(p));
 const same = (a, b) => !!a && !!b && Object.keys(a).length === Object.keys(b).length && Object.keys(a).every(k => a[k] === b[k]);
-const ignored = new Set(['node_modules', 'install-stamp.json', 'tests', 'eval', 'evals', 'artifacts']);
+const ignored = new Set(['node_modules', 'install-stamp.json', 'tests', 'eval', 'evals', 'artifacts', '.claude-plugin']);
 const authorOnly = rel => rel === 'scripts/tests' || rel.startsWith('scripts/tests/');
 const protectedExtras = ['tests', 'eval', 'evals', 'artifacts', 'scripts/tests'];
 function tree(root, sub = '', skip = true) {

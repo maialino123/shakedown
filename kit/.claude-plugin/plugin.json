@@ -1,5 +1,7 @@
 {
-  "name": "testpilot",
-  "description": "Independent product discovery skills. Load separately from the Testpilot QA runner.",
-  "version": "1.0.0"
+  "name": "shakedown-kit",
+  "description": "Read-only product mapping skill for Shakedown. Installed separately from the QA skill.",
+  "version": "1.0.0",
+  "author": { "name": "maialino123" },
+  "license": "MIT"
 }

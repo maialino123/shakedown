@@ -44,6 +44,10 @@ test('installer selects the 4.6 runtime payload and excludes author material', (
   for (const path of stamped) {
     assert.doesNotMatch(path, /^(?:tests|eval|evals|artifacts)(?:\/|$)|^scripts\/tests(?:\/|$)/, `author-only file shipped: ${path}`);
   }
+  // A skill directory that holds .claude-plugin/plugin.json loads in Claude Code as a
+  // skills-directory plugin, so the installed copy must not carry the plugin manifest.
+  assert.equal(stamped.has('.claude-plugin/plugin.json'), false, 'plugin manifest must not ship in the installed skill');
+  assert.equal(accepts(source, join(source, '.claude-plugin')), false);
   assert.equal(accepts(source, join(source, 'evals')), false);
   assert.equal(accepts(source, join(source, 'scripts/tests')), false);
 });
