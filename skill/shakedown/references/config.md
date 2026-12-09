@@ -14,7 +14,7 @@ Main inspects the actual session's available dispatch schema, installed agents a
 
 ### Role agents
 
-The installer writes four role agents into each runtime's agent directory: `.claude/agents` and `.omp/agents` in a project, `~/.claude/agents` and `~/.omp/agent/agents` at user scope. Antigravity support is experimental: its role agents go to `.agents/agents` in a project and `~/.gemini/config/agents` at user scope, and the installer writes them only when `~/.gemini/config` is a real directory, not a symlink. Codex gets no role agent and uses the generic rule below. Each role agent declares its own tools and its tier's model, so it keeps those tools even when the session gives generic agents none. None of them has web search or delegation.
+The installer writes four role agents into each runtime's agent directory: `.claude/agents` and `.omp/agents` in a project, `~/.claude/agents` and `~/.omp/agent/agents` at user scope. Antigravity support is experimental: its role agents go to `.agents/agents` in a project and `~/.gemini/config/agents` at user scope, and the installer writes them only when `~/.gemini/config` is a real directory, not a symlink, and no directory on the way to an Antigravity output is a symlink; otherwise it skips Antigravity and installs the other runtimes. Codex gets no role agent and uses the generic rule below. Each role agent declares its own tools and its tier's model, so it keeps those tools even when the session gives generic agents none. None of them has web search or delegation.
 
 | Agent | Tier | Tools | Claude Code model | omp model roles, in order | Antigravity model (experimental) |
 | --- | --- | --- | --- | --- | --- |

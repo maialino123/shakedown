@@ -55,11 +55,18 @@ try {
   const previous = join(target, '.agents/skills/testpilot');
   if (exists(previous)) console.log(`Notice: an older Testpilot install remains at ${previous}; it is left in place. Remove it, its .claude/.omp skill links and testpilot-* role agents after migrating.`);
   // Antigravity paths (experimental) are written in either scope only when the user's
-  // ~/.gemini and ~/.gemini/config are real directories; a symlinked or missing config
-  // (for example one managed by dotfiles) is never created or written through.
+  // ~/.gemini and ~/.gemini/config are real directories, and every parent directory of an
+  // Antigravity output at this scope is a real directory or does not exist yet (at user scope
+  // ~/.gemini/config/skills and ~/.gemini/config/agents; in a project .agents/agents). Otherwise
+  // Antigravity is skipped with a notice and the other runtimes still install: a symlinked or
+  // missing directory (for example one managed by dotfiles) is never created or written through.
   const realDirectory = path => { try { return exists(path) && lstatSync(path).isDirectory() && !lstatSync(path).isSymbolicLink(); } catch { return false; } };
-  const antigravity = !!process.env.HOME && realDirectory(join(process.env.HOME, '.gemini')) && realDirectory(join(process.env.HOME, '.gemini/config'));
-  if (!antigravity) console.log('Notice: Antigravity paths skipped: ~/.gemini/config is missing or is not a real directory.');
+  const antigravityParents = [RUNTIMES.antigravity.skillPaths[scope], `${RUNTIMES.antigravity.agentDirs[scope]}/agent.md`]
+    .flatMap(rel => dirname(rel).split('/').map((_, i, parts) => join(target, ...parts.slice(0, i + 1))));
+  const unsafeAntigravityParent = antigravityParents.find(dir => exists(dir) && !realDirectory(dir));
+  const geminiConfig = !!process.env.HOME && realDirectory(join(process.env.HOME, '.gemini')) && realDirectory(join(process.env.HOME, '.gemini/config'));
+  const antigravity = geminiConfig && !unsafeAntigravityParent;
+  if (!antigravity) console.log(`Notice: Antigravity paths skipped: ${geminiConfig ? `${unsafeAntigravityParent} is not a real directory.` : '~/.gemini/config is missing or is not a real directory.'}`);
   const desired = tree(source);
   const pkg = JSON.parse(readFileSync(join(source, 'package.json')));
   const lock = JSON.parse(readFileSync(join(source, 'package-lock.json')));

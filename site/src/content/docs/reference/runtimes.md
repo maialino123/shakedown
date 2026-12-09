@@ -12,7 +12,7 @@ sidebar:
 | omp | supported | installer | `<project>/.claude/skills/shakedown` | `~/.omp/agent/skills/shakedown` | `<project>/.omp/agents` | `~/.omp/agent/agents` |
 | Antigravity | experimental | plugin | `<project>/.agents/skills/shakedown` | `~/.gemini/config/skills/shakedown` | `<project>/.agents/agents` | `~/.gemini/config/agents` |
 
-The paths are the ones `install.sh` writes for a project or user install. A plugin install lives in the runtime's own plugin cache instead. Antigravity paths are written only when `~/.gemini/config` exists as a real directory.
+The paths are the ones `install.sh` writes for a project or user install. A plugin install lives in the runtime's own plugin cache instead. Antigravity paths are written only when `~/.gemini/config` exists as a real directory and no directory on the way to an Antigravity output is a symlink; otherwise `install.sh` skips them with a notice and installs the other runtimes.
 
 The role agents are `shakedown-scenario`, `shakedown-tester`, `shakedown-verifier` and `shakedown-planner`; the planner runs only with `--plan`.
 

@@ -80,7 +80,7 @@ Success ends with `shakedown installed`. Exit code 2 means a conflict: a file at
 
 ## Check the install
 
-Check the install from your project root with `node <printed Codex path>/scripts/doctor.mjs`: it exits 0, names the Chrome for Testing build in use and lists the installed copies, and `--fix` installs anything missing. For any channel, `node <skill-dir>/scripts/doctor.mjs` exits 0 when everything is in place and 1 when something is missing; `node <skill-dir>/scripts/doctor.mjs --fix` installs what is missing. The checks are described in [doctor](/shakedown/reference/doctor/).
+Check the install from your project root with `node <printed Codex path>/scripts/doctor.mjs`: it exits 0, names the Chrome for Testing build in use and lists the installed copies, and `--fix` installs anything missing. For any channel, `node <skill-dir>/scripts/doctor.mjs` exits 0 when every required check passes, with advisory checks only printing a warning, and 1 when something required is missing; `node <skill-dir>/scripts/doctor.mjs --fix` installs what is missing. The checks are described in [doctor](/shakedown/reference/doctor/).
 
 Then add `artifacts/shakedown/` to your project's `.gitignore` and start a new agent session so the runtime discovers the skill.
 

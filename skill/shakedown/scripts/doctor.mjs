@@ -1,10 +1,11 @@
 // Checks that this skill copy can run, lists the installer copies it can see and, with --fix,
 // installs missing dependencies and Chrome for Testing in place.
 // Usage, from the project root: node <skill-dir>/scripts/doctor.mjs [--fix]
-// Exit 0 when every check passes, 1 otherwise. The output of the checks is meant to be pasted
-// into a public issue: it prints no absolute path and no environment variable value. That promise
-// covers the checks only: with --fix, the output can also include the verbatim output of npm ci
-// and of the browser installer.
+// Exit 0 when every required check passes, 1 otherwise. The writable and installs checks are
+// advisory: when they fail they print `warn` and do not change the exit code. The output of the
+// checks is meant to be pasted into a public issue: it prints no absolute path and no environment
+// variable value. That promise covers the checks only: with --fix, the output can also include
+// the verbatim output of npm ci and of the browser installer.
 import { accessSync, constants, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmdirSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, sep } from 'node:path';
@@ -122,7 +123,10 @@ function checkInstalls() {
 }
 
 const CHECKS = { node: checkNode, lockfile: checkLockfile, dependencies: checkDependencies, wrapper: checkWrapper, browser: checkBrowser, writable: checkWritable, installs: checkInstalls };
-const runChecks = () => Object.entries(CHECKS).map(([id, check]) => ({ id, ...check() }));
+// Advisory checks report a problem worth knowing about that does not stop this copy from running.
+const ADVISORY = new Set(['writable', 'installs']);
+const runChecks = () => Object.entries(CHECKS).map(([id, check]) => ({ id, advisory: ADVISORY.has(id), ...check() }));
+const requiredPassed = checks => checks.every(check => check.ok || check.advisory);
 const passed = (checks, id) => checks.find(check => check.id === id).ok;
 // A failure that carries its own advice is out of reach for --fix.
 const fixable = (checks, id) => { const check = checks.find(item => item.id === id); return !check.ok && !check.advice; };
@@ -155,16 +159,20 @@ function fix(checks) {
   } finally { rmdirSync(lock); }
 }
 
+// Returns whether every required check passed; a failed advisory check prints as a warning.
 function report(checks) {
-  const ok = checks.every(check => check.ok);
+  const ok = requiredPassed(checks);
   console.log(`shakedown doctor: ${shown(skillDir)}`);
-  for (const check of checks) console.log(`${check.ok ? 'ok  ' : 'FAIL'}  ${check.id}: ${check.detail}`);
-  if (ok) { console.log('All checks passed.'); return ok; }
-  if (!passed(checks, 'node')) console.log('Install Node 22 or newer, then run this check again.');
-  else if (!passed(checks, 'writable') || !passed(checks, 'lockfile')) console.log('This copy cannot be repaired in place: install Shakedown with install.sh from a clone of the repository.');
-  else if (repairable(checks)) console.log('After the user agrees, run: node <skill-dir>/scripts/doctor.mjs --fix');
-  for (const check of checks) if (!check.ok && check.advice) console.log(check.advice);
+  for (const check of checks) console.log(`${check.ok ? 'ok  ' : check.advisory ? 'warn' : 'FAIL'}  ${check.id}: ${check.detail}`);
+  if (!ok) {
+    if (!passed(checks, 'node')) console.log('Install Node 22 or newer, then run this check again.');
+    else if (!passed(checks, 'writable') || !passed(checks, 'lockfile')) console.log('This copy cannot be repaired in place: install Shakedown with install.sh from a clone of the repository.');
+    else if (repairable(checks)) console.log('After the user agrees, run: node <skill-dir>/scripts/doctor.mjs --fix');
+    for (const check of checks) if (!check.ok && check.advice) console.log(check.advice);
+  }
   if (!passed(checks, 'installs')) console.log('Remove each dangling link, or rerun the installer that created it.');
+  if (checks.every(check => check.ok)) console.log('All checks passed.');
+  else if (ok) console.log('Required checks passed; see the warnings above.');
   return ok;
 }
 
@@ -175,7 +183,7 @@ if (isEntrypoint(import.meta.url)) {
     process.exitCode = 1;
   } else {
     let checks = runChecks();
-    if (args.includes('--fix') && !checks.every(check => check.ok)) { fix(checks); checks = runChecks(); }
+    if (args.includes('--fix') && !requiredPassed(checks)) { fix(checks); checks = runChecks(); }
     process.exitCode = report(checks) ? 0 : 1;
   }
 }

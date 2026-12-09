@@ -224,6 +224,46 @@ test('Antigravity paths are skipped without a real ~/.gemini/config', { timeout:
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
+test('a symlinked Antigravity skills or agents directory skips Antigravity and installs the rest', { timeout: 240000 }, () => {
+  const root = mkdtempSync(join(tmpdir(), 'shakedown antigravity parents '));
+  try {
+    const home = join(root, 'home'), project = join(root, 'project'), elsewhere = join(root, 'elsewhere');
+    mkdirSync(home); mkdirSync(project); mkdirSync(elsewhere);
+    mkdirSync(join(home, '.gemini/config'), { recursive: true });
+    const browser = join(home, '.agent-browser/browsers/chrome-158.0.8127.88/chrome');
+    mkdirSync(join(home, '.agent-browser/browsers/chrome-158.0.8127.88'), { recursive: true });
+    writeFileSync(browser, '#!/bin/sh\nexit 0\n', { mode: 0o755 });
+    const installerPath = fileURLToPath(new URL('../install.sh', import.meta.url));
+    const call = (...args) => spawnSync('bash', [installerPath, ...args], { env: { ...process.env, HOME: home }, encoding: 'utf8' });
+    // Every entry below a directory, without following links, so a write through a link shows up
+    // in the link target's own listing instead.
+    const listing = dir => readdirSync(dir, { recursive: true }).sort();
+    const expectSkipped = (result, target) => {
+      assert.equal(result.status, 0, result.stderr);
+      assert.match(result.stdout, /shakedown installed/);
+      assert.match(result.stdout, /Notice: Antigravity paths skipped/);
+      assert.doesNotMatch(result.stdout, /Antigravity \(experimental/);
+      assert.equal(readlinkSync(join(target, '.claude/skills/shakedown')), join(realpathSync(target), '.agents/skills/shakedown'));
+      assert.match(readFileSync(join(target, '.claude/agents/shakedown-tester.md'), 'utf8'), /^name: shakedown-tester$/m);
+    };
+    for (const name of ['skills', 'agents']) {
+      const outside = join(elsewhere, name), linked = join(home, '.gemini/config', name);
+      mkdirSync(outside); symlinkSync(outside, linked);
+      const before = listing(join(home, '.gemini'));
+      expectSkipped(call('--user'), home);
+      assert.deepEqual(listing(join(home, '.gemini')), before, `nothing is written under ~/.gemini with ${name} linked`);
+      assert.deepEqual(readdirSync(outside), [], `nothing is written through the ${name} link`);
+      rmSync(linked);
+    }
+    // In a project the Antigravity role agents go to .agents/agents; a link there is skipped too.
+    const projectAgents = join(elsewhere, 'project-agents');
+    mkdirSync(projectAgents); mkdirSync(join(project, '.agents')); symlinkSync(projectAgents, join(project, '.agents/agents'));
+    expectSkipped(call(project), project);
+    assert.deepEqual(readdirSync(projectAgents), []);
+    assert.deepEqual(listing(join(home, '.gemini')), ['config']);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
 test('provision failure leaves no active package', () => {
   const root = mkdtempSync(join(tmpdir(), 'shakedown failure '));
   try {

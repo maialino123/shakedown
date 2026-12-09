@@ -104,7 +104,8 @@ test('an unreadable browser cache fails the browser check and the other checks s
   try { result = run(); fixed = run(['--fix']); } finally { chmodSync(cache, 0o755); }
   assert.equal(result.status, 1, result.stdout + result.stderr);
   assert.match(result.stdout, /^FAIL\s+browser: cannot read ~\/\.agent-browser\/browsers \(EACCES\)$/m);
-  for (const id of ['node', 'lockfile', 'dependencies', 'wrapper', 'writable', 'installs']) assert.match(result.stdout, new RegExp(`^(ok|FAIL)\\s+${id}: `, 'm'), id);
+  for (const id of ['node', 'lockfile', 'dependencies', 'wrapper']) assert.match(result.stdout, new RegExp(`^(ok|FAIL)\\s+${id}: `, 'm'), id);
+  for (const id of ['writable', 'installs']) assert.match(result.stdout, new RegExp(`^(ok|warn)\\s+${id}: `, 'm'), id);
   assert.doesNotMatch(result.stderr, /^\s+at /m, 'no stack trace');
   assert.ok(!result.stdout.includes(root), 'output must not reveal an absolute path');
   // A permission problem is out of reach for --fix: no --fix hint, advice on the permissions instead.
@@ -167,17 +168,46 @@ test('--fix on a read-only skill points at install.sh and installs nothing', { s
   const result = run(['--fix']);
   assert.equal(result.status, 1);
   assert.match(result.stderr, /install\.sh/);
-  assert.match(result.stdout, /^FAIL\s+writable: /m);
+  assert.match(result.stdout, /^warn {2}writable: skill directory is not writable$/m);
   assert.equal(existsSync(calls), false);
   assert.equal(existsSync(join(home, '.agent-browser')), false);
 });
 
-test('a dangling skill link fails the installs check', t => {
+test('a dangling skill link warns in the installs check without failing doctor', t => {
   const { root, home, run } = fixture(t, { provisioned: true, browser: true });
   link(join(root, 'removed-skill'), join(home, '.claude/skills/shakedown'));
   const result = run();
-  assert.equal(result.status, 1);
-  assert.match(result.stdout, /^FAIL\s+installs: dangling link ~\/\.claude\/skills\/shakedown$/m);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stdout, /^warn {2}installs: dangling link ~\/\.claude\/skills\/shakedown$/m);
+  assert.match(result.stdout, /^Remove each dangling link, or rerun the installer that created it\.$/m);
+  assert.match(result.stdout, /^Required checks passed; see the warnings above\.$/m);
+  assert.doesNotMatch(result.stdout, /^All checks passed\.$/m);
+});
+
+test('a dangling link left by another runtime warns and doctor still exits 0', t => {
+  const { root, home, run } = fixture(t, { provisioned: true, browser: true });
+  link(join(root, 'removed-skill'), join(home, '.omp/agent/skills/shakedown'));
+  const result = run();
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stdout, /^warn {2}installs: dangling link ~\/\.omp\/agent\/skills\/shakedown$/m);
+  for (const id of ['node', 'lockfile', 'dependencies', 'wrapper', 'browser', 'writable']) assert.match(result.stdout, new RegExp(`^ok {4}${id}: `, 'm'), id);
+  assert.doesNotMatch(result.stdout, /^FAIL/m);
+  assert.match(result.stdout, /^Required checks passed; see the warnings above\.$/m);
+});
+
+test('a read-only skill that is otherwise ready warns about writable and exits 0', { skip: process.getuid?.() === 0 && 'root can write any directory' }, t => {
+  const { root, skill, calls, run } = fixture(t, { provisioned: true, browser: true });
+  chmodSync(skill, 0o555);
+  const result = run(), fixed = run(['--fix']);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stdout, /^warn {2}writable: skill directory is not writable$/m);
+  assert.doesNotMatch(result.stdout, /^FAIL/m);
+  assert.match(result.stdout, /^Required checks passed; see the warnings above\.$/m);
+  assert.ok(!result.stdout.includes(root), 'output must not reveal an absolute path');
+  // Nothing required is missing, so --fix has nothing to repair and does not refuse.
+  assert.equal(fixed.status, 0, fixed.stdout + fixed.stderr);
+  assert.doesNotMatch(fixed.stderr, /install\.sh/);
+  assert.equal(existsSync(calls), false);
 });
 
 test('a skill directory outside HOME prints in short form', t => {
