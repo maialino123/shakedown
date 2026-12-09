@@ -9,7 +9,7 @@ This file tracks the work that remains before Shakedown is ready for a wide laun
 - `install.sh` for Codex and omp, as before.
 - `doctor`, which checks an install and, with your consent, bootstraps what is missing on first use.
 - Any installed Chrome for Testing build is accepted.
-- A CI job that runs the real-browser tests on Linux.
+- Real-browser tests run and pass in CI on Ubuntu 24.04.
 - An opt-in planner role for `/shakedown pr` and `/shakedown explore`, enabled with `--plan`.
 - Documentation site in `site/`, published to GitHub Pages from `main`.
 

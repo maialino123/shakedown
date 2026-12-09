@@ -11,7 +11,7 @@ Shakedown is an evidence-first product QA skill for coding agents (Claude Code, 
 
 A report shows what was checked and how, with evidence, and what was blocked or left out. Shakedown is not a generic browser-automation tool, a test-suite runner, or an accuracy guarantee.
 
-Current version: **5.0.0** ([CHANGELOG](CHANGELOG.md)).
+Current version: **5.1.0** ([CHANGELOG](CHANGELOG.md)).
 
 Verified on macOS (arm64) and in CI on Ubuntu 24.04. Windows is unverified.
 

@@ -1,6 +1,6 @@
 {
   "name": "shakedown",
-  "version": "5.0.0",
+  "version": "5.1.0",
   "description": "Verify changed web product behavior or explore a product domain with an agreed scope and durable evidence report.",
   "author": { "name": "maialino123" },
   "homepage": "https://github.com/maialino123/shakedown",

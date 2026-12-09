@@ -3,7 +3,7 @@ name: shakedown
 description: Verify changed web product behavior or explore a product domain with an agreed scope and durable evidence report. Use for product QA, not generic browser automation or test-suite execution.
 argument-hint: "pr|explore [domain] [flags]"
 metadata:
-  version: "5.0.0"
+  version: "5.1.0"
 ---
 
 # Shakedown
