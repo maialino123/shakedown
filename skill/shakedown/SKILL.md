@@ -48,7 +48,7 @@ Figma link → load [design](references/design.md).
 
 ## Common path
 
-Before anything else, run `node <skill-dir>/scripts/doctor.mjs` from the project root. A Claude Code plugin install from the marketplace already includes the skill dependencies; this was checked with a local marketplace. If it exits 1 and reports missing dependencies or a missing browser, ask the user before running `node <skill-dir>/scripts/doctor.mjs --fix`: it runs `npm ci` inside the skill directory and downloads Chrome for Testing (about 190 MB), so give that call a long timeout. Then run the check again. If it still fails, or the user declines, stop and report its output as a setup blocker.
+Before anything else, run `node <skill-dir>/scripts/doctor.mjs` from the project root. A Claude Code marketplace install may already have the dependencies in place; the check reports either way. If it exits 1 and reports missing dependencies or a missing browser, ask the user before running `node <skill-dir>/scripts/doctor.mjs --fix`: it runs `npm ci` inside the skill directory and downloads Chrome for Testing (about 190 MB), so give that call a long timeout. Then run the check again. If it still fails, or the user declines, stop and report its output as a setup blocker.
 
 Use the active skill directory for all scripts, whether installed in a project or at user scope. The installer supports `install.sh <project>` and `install.sh --user`; Node 22+, Git and locally installed dependencies are required. The browser recipe was exercised on macOS; other operating systems are unverified. Read [browser and authentication](references/browser-and-auth.md) for setup. A failed build is a setup blocker; do not fix or hide it.
 
