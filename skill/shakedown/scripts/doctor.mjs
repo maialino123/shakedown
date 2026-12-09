@@ -1,8 +1,10 @@
 // Checks that this skill copy can run, lists the installer copies it can see and, with --fix,
 // installs missing dependencies and Chrome for Testing in place.
 // Usage, from the project root: node <skill-dir>/scripts/doctor.mjs [--fix]
-// Exit 0 when every check passes, 1 otherwise. The output is meant to be pasted into a public
-// issue: it prints no absolute path and no environment variable value.
+// Exit 0 when every check passes, 1 otherwise. The output of the checks is meant to be pasted
+// into a public issue: it prints no absolute path and no environment variable value. That promise
+// covers the checks only: with --fix, the output can also include the verbatim output of npm ci
+// and of the browser installer.
 import { accessSync, constants, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmdirSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, sep } from 'node:path';
@@ -65,8 +67,12 @@ function checkBrowser() {
   const cache = join(home, '.agent-browser/browsers');
   let build;
   // An unreadable cache fails this check instead of aborting, so every other check still reports.
+  // It is a permission problem that --fix cannot repair, so the failure carries its own advice.
   try { build = findBrowserBuild(home); }
-  catch (error) { return failure(`cannot read ${shown(cache)} (${error.code || error.name})`); }
+  catch (error) {
+    return { ...failure(`cannot read ${shown(cache)} (${error.code || error.name})`),
+      advice: `Fix the permissions of ${shown(cache)} so your user can read it, then run this check again.` };
+  }
   if (build) return pass(build);
   let builds = [];
   try { builds = readdirSync(cache).filter(name => name.startsWith('chrome-')).sort().reverse(); } catch {}
@@ -118,7 +124,9 @@ function checkInstalls() {
 const CHECKS = { node: checkNode, lockfile: checkLockfile, dependencies: checkDependencies, wrapper: checkWrapper, browser: checkBrowser, writable: checkWritable, installs: checkInstalls };
 const runChecks = () => Object.entries(CHECKS).map(([id, check]) => ({ id, ...check() }));
 const passed = (checks, id) => checks.find(check => check.id === id).ok;
-const repairable = checks => ['dependencies', 'wrapper', 'browser'].some(id => !passed(checks, id));
+// A failure that carries its own advice is out of reach for --fix.
+const fixable = (checks, id) => { const check = checks.find(item => item.id === id); return !check.ok && !check.advice; };
+const repairable = checks => ['dependencies', 'wrapper', 'browser'].some(id => fixable(checks, id));
 
 // Installs dependencies in place with npm ci only when they fail, then Chrome for Testing through
 // the wrapper. A directory created with mkdir is the lock: mkdir fails if another --fix holds it.
@@ -140,7 +148,7 @@ function fix(checks) {
       const npm = spawnSync('npm', ['ci'], child);
       if (npm.error || npm.status !== 0) { console.error('doctor: npm ci failed'); return; }
     }
-    if (!passed(checks, 'browser')) {
+    if (fixable(checks, 'browser')) {
       const install = spawnSync(join(skillDir, 'scripts/ab'), ['install'], child);
       if (install.error || install.status !== 0) console.error('doctor: scripts/ab install failed');
     }
@@ -155,6 +163,7 @@ function report(checks) {
   if (!passed(checks, 'node')) console.log('Install Node 22 or newer, then run this check again.');
   else if (!passed(checks, 'writable') || !passed(checks, 'lockfile')) console.log('This copy cannot be repaired in place: install Shakedown with install.sh from a clone of the repository.');
   else if (repairable(checks)) console.log('After the user agrees, run: node <skill-dir>/scripts/doctor.mjs --fix');
+  for (const check of checks) if (!check.ok && check.advice) console.log(check.advice);
   if (!passed(checks, 'installs')) console.log('Remove each dangling link, or rerun the installer that created it.');
   return ok;
 }

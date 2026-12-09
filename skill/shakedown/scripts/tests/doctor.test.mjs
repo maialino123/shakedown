@@ -98,13 +98,18 @@ test('an unreadable browser cache fails the browser check and the other checks s
   const { root, home, run } = fixture(t, { provisioned: true, browser: true });
   const cache = join(home, '.agent-browser/browsers');
   chmodSync(cache, 0o000);
-  let result;
-  try { result = run(); } finally { chmodSync(cache, 0o755); }
+  let result, fixed;
+  try { result = run(); fixed = run(['--fix']); } finally { chmodSync(cache, 0o755); }
   assert.equal(result.status, 1, result.stdout + result.stderr);
   assert.match(result.stdout, /^FAIL\s+browser: cannot read ~\/\.agent-browser\/browsers \(EACCES\)$/m);
   for (const id of ['node', 'lockfile', 'dependencies', 'wrapper', 'writable', 'installs']) assert.match(result.stdout, new RegExp(`^(ok|FAIL)\\s+${id}: `, 'm'), id);
   assert.doesNotMatch(result.stderr, /^\s+at /m, 'no stack trace');
   assert.ok(!result.stdout.includes(root), 'output must not reveal an absolute path');
+  // A permission problem is out of reach for --fix: no --fix hint, advice on the permissions instead.
+  assert.doesNotMatch(result.stdout, /--fix/, 'no --fix hint for a cache that cannot be read');
+  assert.match(result.stdout, /^Fix the permissions of ~\/\.agent-browser\/browsers so your user can read it, then run this check again\.$/m);
+  assert.equal(fixed.status, 1, fixed.stdout + fixed.stderr);
+  assert.doesNotMatch(fixed.stderr, /scripts\/ab install/, '--fix must not try to install the browser');
 });
 
 test('an unsupported Node fails the node check', t => {
