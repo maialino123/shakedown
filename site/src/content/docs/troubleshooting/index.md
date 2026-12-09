@@ -7,6 +7,8 @@ description: Common symptoms, what causes them, and how to report a bug that is 
 | --- | --- |
 | Something is missing (dependencies or browser) | Run `node <skill-dir>/scripts/doctor.mjs` from the project root; if it reports something missing, run `node <skill-dir>/scripts/doctor.mjs --fix`. See [doctor](/shakedown/reference/doctor/). |
 | Skill directory is not writable | `doctor --fix` cannot repair this copy in place. Install Shakedown with `install.sh` from a clone of the repository; see [Install](/shakedown/get-started/install/). |
+| `another doctor --fix is running on this copy` | A previous `--fix` was interrupted, for example by a timeout during the browser download, and left its lock behind. If no other `--fix` is running, remove the `.doctor-lock` directory that the message names and run `--fix` again. |
+| `No usable sandbox` when the browser starts on Linux | Recent Ubuntu releases restrict the unprivileged user namespaces that Chrome's sandbox needs. `doctor` checks that a browser build is installed, not that it starts; CI runs with `--no-sandbox`. On a desktop machine, prefer an AppArmor profile for the Chrome for Testing binary over turning the sandbox off. |
 | Installer exits 2 | A destination file is unowned or edited. Review it; rerun with `--force` only if you accept a backup and replacement. |
 | `/shakedown` not found | Start a new session; check the printed path for your runtime. |
 | `shakedown: close --all also closes browsers other agents own` | Close your own session: `<skill-dir>/scripts/ab --session <name> close`. |

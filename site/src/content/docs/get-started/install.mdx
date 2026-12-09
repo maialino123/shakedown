@@ -26,7 +26,7 @@ Type this in a Claude Code session:
 /plugin install shakedown --marketplace maialino123/shakedown
 ```
 
-The plugin installs from the repository's default branch. In a check with a local marketplace, the plugin copy in the Claude Code cache already had the skill's dependencies; an install from the GitHub URL has not been checked yet. If `doctor` reports them missing, run `doctor --fix` after you agree. Claude Code updates an installed plugin when the version in its manifest changes and you update the plugin, or turn on automatic updates. After the plugin is updated, `doctor` may report missing dependencies again; run `--fix` again after you agree.
+This one-step form needs Claude Code 2.1.275 or later. The plugin installs from the repository's default branch. In a check with a local marketplace, the plugin copy in the Claude Code cache already had the skill's dependencies; an install from the GitHub URL has not been checked yet. If `doctor` reports them missing, run `doctor --fix` after you agree. Claude Code updates an installed plugin when the version in its manifest changes and you update the plugin, or turn on automatic updates. After the plugin is updated, `doctor` may report missing dependencies again; run `--fix` again after you agree.
 
 Through the plugin, the skill runs as `/shakedown:shakedown`. That name follows Claude Code's naming for plugin skills and is to be confirmed on the first real install. On first use the skill runs `doctor`; if something is still missing, it asks you before it runs `doctor --fix`.
 

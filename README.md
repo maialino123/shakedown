@@ -25,7 +25,7 @@ You need Node.js 22 or newer, npm, Git, and about 190 MB for Chrome for Testing 
 /plugin install shakedown --marketplace maialino123/shakedown
 ```
 
-Type this in a Claude Code session.
+Type this in a Claude Code session (version 2.1.275 or later).
 
 ### Antigravity (experimental)
 
