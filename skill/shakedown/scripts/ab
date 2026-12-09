@@ -14,7 +14,7 @@ if [ "$close" -eq 1 ] && [ "$all" -eq 1 ]; then
   exit 2
 fi
 if [ ! -x "$browser" ]; then
-  echo 'shakedown: local agent-browser dependency is missing; install the skill dependencies' >&2
+  echo "shakedown: local agent-browser dependency is missing; run: node $skill_dir/scripts/doctor.mjs --fix" >&2
   exit 1
 fi
 exec "$browser" "$@"

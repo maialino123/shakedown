@@ -36,7 +36,7 @@ The installer copies the skill, installs its pinned dependencies (`agent-browser
 
 Success ends with `shakedown installed`. Exit code 2 means a conflict: a file at a destination is not owned by a previous Shakedown install, or was edited. The installer never overwrites such a file on its own; review it, then rerun with `--force` only if you accept that the file is backed up and replaced. Rerunning on an unchanged install skips `npm ci` and the browser download.
 
-Check the browser wrapper with `<printed Codex path>/scripts/ab --version`; it prints `agent-browser 0.45.0`. Then add `artifacts/shakedown/` to your project's `.gitignore` and start a new agent session so the runtime discovers the skill.
+Check the install from your project root with `node <printed Codex path>/scripts/doctor.mjs`: it exits 0, names the Chrome for Testing build in use and lists the installed copies, and `--fix` installs anything missing. Then add `artifacts/shakedown/` to your project's `.gitignore` and start a new agent session so the runtime discovers the skill.
 
 **Update:** `git pull` in the clone and rerun the same install command. **Uninstall:** delete the skill directory and links in the table above and the `shakedown-*.md` role agents. Leave the shared `~/.agent-browser` cache unless nothing else uses it.
 
