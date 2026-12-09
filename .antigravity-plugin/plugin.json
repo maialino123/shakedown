@@ -1,0 +1,8 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "shakedown",
+  "displayName": "Shakedown",
+  "version": "5.0.0",
+  "description": "Evidence-first product QA skill with scoped, evidence-backed browser checks. Experimental on Antigravity.",
+  "skills": ["./skill"]
+}

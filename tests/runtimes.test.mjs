@@ -13,9 +13,11 @@ test('runtime table names each runtime with its status and paths', () => {
   assert.deepEqual(Object.keys(RUNTIMES).sort(), ['antigravity', 'claude', 'codex', 'omp']);
   for (const id of ['claude', 'codex', 'omp']) assert.equal(RUNTIMES[id].status, 'supported', id);
   assert.equal(RUNTIMES.antigravity.status, 'experimental');
+  assert.equal(RUNTIMES.antigravity.channel, 'plugin');
   assert.equal(RUNTIMES.codex.agentDirs, null);
   assert.deepEqual(RUNTIMES.antigravity.skillPaths, { project: '.agents/skills/shakedown', user: '.gemini/config/skills/shakedown' });
   assert.deepEqual(RUNTIMES.antigravity.agentDirs, { project: '.agents/agents', user: '.gemini/config/agents' });
+  assert.deepEqual(RUNTIMES.antigravity.tierModels, { small: 'flash', standard: 'inherit', strong: 'pro' });
 });
 
 test('Claude Code and omp role agents keep their tools and gain the tier model', () => {

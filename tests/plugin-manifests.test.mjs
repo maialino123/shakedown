@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
@@ -50,4 +50,26 @@ test('the mapping kit plugin no longer carries the Testpilot name', () => {
   assert.equal(kit.name, 'shakedown-kit');
   assert.doesNotMatch(JSON.stringify(kit), /testpilot/i);
   assert.equal(kit.version, skillFrontmatter('kit/skills/understand').version);
+});
+
+test('the Antigravity plugin manifest exposes the shakedown skill with known keys only', () => {
+  const m = json('.antigravity-plugin/plugin.json');
+  // The Antigravity manifest schema rejects keys it does not know.
+  const allowed = ['$schema', 'name', 'displayName', 'version', 'description', 'skills'];
+  assert.deepEqual(Object.keys(m).filter(k => !allowed.includes(k)), []);
+  assert.equal(m.name, 'shakedown');
+  assert.match(m.name, /^[a-z0-9]+(-[a-z0-9]+)*$/);
+  assert.equal(m.version, skillFrontmatter('skill/shakedown').version);
+  assert.deepEqual(m.skills, ['./skill']);
+  // The loader looks one level below ./skill for directories that hold a SKILL.md.
+  const found = readdirSync(resolve(root, 'skill'), { withFileTypes: true })
+    .filter(d => d.isDirectory() && existsSync(resolve(root, 'skill', d.name, 'SKILL.md')))
+    .map(d => d.name);
+  assert.deepEqual(found, ['shakedown']);
+  // A manifest inside the skill directory would make the loader read the Claude Code role
+  // agents there, which use a format Antigravity skips, instead of the rendered root agents/.
+  for (const p of ['plugin.json', 'skill/shakedown/plugin.json', 'skill/shakedown/.antigravity-plugin']) {
+    assert.equal(existsSync(resolve(root, p)), false, p);
+  }
+  assert.ok(readdirSync(resolve(root, 'agents')).some(n => n.endsWith('.md')));
 });

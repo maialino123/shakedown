@@ -14,13 +14,15 @@ Main inspects the actual session's available dispatch schema, installed agents a
 
 ### Role agents
 
-The installer writes three role agents into each runtime's agent directory: `.claude/agents` and `.omp/agents` in a project, `~/.claude/agents` and `~/.omp/agent/agents` at user scope. Codex gets no role agent and uses the generic rule below. Each role agent declares its own tools and its tier's model, so it keeps those tools even when the session gives generic agents none. None of them has web search or delegation.
+The installer writes three role agents into each runtime's agent directory: `.claude/agents` and `.omp/agents` in a project, `~/.claude/agents` and `~/.omp/agent/agents` at user scope. Antigravity support is experimental: its role agents go to `.agents/agents` in a project and `~/.gemini/config/agents` at user scope, and the installer writes them only when `~/.gemini/config` is a real directory, not a symlink. Codex gets no role agent and uses the generic rule below. Each role agent declares its own tools and its tier's model, so it keeps those tools even when the session gives generic agents none. None of them has web search or delegation.
 
-| Agent | Tier | Tools | Claude Code model | omp model roles, in order |
-| --- | --- | --- | --- | --- |
-| `shakedown-scenario` | small | Read, Glob, Grep, Write | `haiku` | `@smol`, `@default` |
-| `shakedown-tester` | standard | Read, Write, Edit, Glob, Grep, Bash | `sonnet` | `@task`, `@default` |
-| `shakedown-verifier` | strong | Read, Glob, Grep | `opus` | `@slow`, `@default` |
+| Agent | Tier | Tools | Claude Code model | omp model roles, in order | Antigravity model (experimental) |
+| --- | --- | --- | --- | --- | --- |
+| `shakedown-scenario` | small | Read, Glob, Grep, Write | `haiku` | `@smol`, `@default` | `flash` |
+| `shakedown-tester` | standard | Read, Write, Edit, Glob, Grep, Bash | `sonnet` | `@task`, `@default` | `inherit` |
+| `shakedown-verifier` | strong | Read, Glob, Grep | `opus` | `@slow`, `@default` | `pro` |
+
+Antigravity role agents name their tools in Antigravity's own terms: Read becomes `read_file`, Write `write_file`, Edit `edit_file`, Bash `run_command`, Glob both `find_by_name` and `list_dir`, and Grep `grep_search`. The tier-to-model choice for Antigravity is a best guess that no recorded run has confirmed yet.
 
 omp has no standard-tier role. The tester therefore uses omp's built-in `task` role, the model the user assigns to subagent work. omp tries each list in order and skips an unset role, so an unset role falls back to the session default, `@default`. Record the observed effective model; a role name is not evidence of a tier.
 

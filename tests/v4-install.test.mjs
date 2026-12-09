@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, symlinkSync, readdirSync, existsSync, readlinkSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, symlinkSync, readdirSync, existsSync, readlinkSync, realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -77,6 +77,7 @@ test('upgrade and conflict preflight are atomic in both scopes', { timeout: 1200
   try {
     const home = join(root, 'home'), project = join(root, 'project');
     mkdirSync(home); mkdirSync(project);
+    mkdirSync(join(home, '.gemini/config'), { recursive: true });
     const browser = join(home, '.agent-browser/browsers/chrome-158.0.8127.88/chrome');
     mkdirSync(join(home, '.agent-browser/browsers/chrome-158.0.8127.88'), { recursive: true });
     writeFileSync(browser, '#!/bin/sh\nexit 0\n', { mode: 0o755 });
@@ -131,6 +132,22 @@ test('upgrade and conflict preflight are atomic in both scopes', { timeout: 1200
       }
       assert.match(readFileSync(adapter, 'utf8'), /^model: sonnet$/m);
       assert.match(readFileSync(join(ompAgents, 'shakedown-verifier.md'), 'utf8'), /^tools: Read, Glob, Grep\nmodel: \["@slow", "@default"\]$/m);
+      // Antigravity, written only because ~/.gemini/config is a real directory here: a project
+      // install reuses the canonical .agents/skills copy; a user install links
+      // ~/.gemini/config/skills/shakedown. Role agents use Antigravity tool names and models.
+      const agyAgents = join(target, target === home ? '.gemini/config/agents' : '.agents/agents');
+      for (const role of ['scenario', 'tester', 'verifier']) {
+        const text = readFileSync(join(agyAgents, `shakedown-${role}.md`), 'utf8');
+        assert.match(text, new RegExp(`^name: shakedown-${role}$`, 'm'));
+        assert.match(text, /^subagent: true$/m);
+        assert.doesNotMatch(text, /^tier:/m);
+      }
+      assert.match(readFileSync(join(agyAgents, 'shakedown-verifier.md'), 'utf8'), /^model: pro$/m);
+      // The installer links to the resolved target; tmpdir() itself can sit behind a symlink.
+      if (target === home) assert.equal(readlinkSync(join(home, '.gemini/config/skills/shakedown')), join(realpathSync(home), '.agents/skills/shakedown'));
+      else assert.equal(existsSync(join(project, '.gemini')), false);
+      assert.match(upgraded.stdout, /Antigravity \(experimental; symlink discovery unverified\)/);
+      assert.doesNotMatch(upgraded.stdout, /Antigravity paths skipped/);
       const backup = readdirSync(target).find(name => name.startsWith('.shakedown-backup-'));
       assert.ok(backup);
       assert.equal(readFileSync(join(target, backup, '.claude__agents__shakedown-tester.md'), 'utf8'), 'edited adapter\n');
@@ -176,6 +193,34 @@ test('upgrade and conflict preflight are atomic in both scopes', { timeout: 1200
         assert.equal(readFileSync(join(canonical, 'install-stamp.json'), 'utf8'), priorStamp);
       }
     }
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('Antigravity paths are skipped without a real ~/.gemini/config', { timeout: 180000 }, () => {
+  const root = mkdtempSync(join(tmpdir(), 'shakedown antigravity '));
+  try {
+    const home = join(root, 'home'), project = join(root, 'project'), real = join(root, 'real-gemini');
+    mkdirSync(home); mkdirSync(project); mkdirSync(real);
+    const browser = join(home, '.agent-browser/browsers/chrome-158.0.8127.88/chrome');
+    mkdirSync(join(home, '.agent-browser/browsers/chrome-158.0.8127.88'), { recursive: true });
+    writeFileSync(browser, '#!/bin/sh\nexit 0\n', { mode: 0o755 });
+    const installerPath = fileURLToPath(new URL('../install.sh', import.meta.url));
+    const call = (...args) => spawnSync('bash', [installerPath, ...args], { env: { ...process.env, HOME: home }, encoding: 'utf8' });
+    // A dotfiles-style ~/.gemini symlink is not a real directory: nothing is written through it.
+    mkdirSync(join(real, 'config'), { recursive: true });
+    symlinkSync(real, join(home, '.gemini'));
+    const linked = call(project);
+    assert.equal(linked.status, 0, linked.stderr);
+    assert.match(linked.stdout, /Notice: Antigravity paths skipped/);
+    assert.equal(existsSync(join(project, '.agents/agents')), false);
+    assert.deepEqual(readdirSync(join(real, 'config')), []);
+    // Without ~/.gemini a user install creates nothing there and still serves other runtimes.
+    rmSync(join(home, '.gemini'));
+    const missing = call('--user');
+    assert.equal(missing.status, 0, missing.stderr);
+    assert.match(missing.stdout, /Notice: Antigravity paths skipped/);
+    assert.equal(existsSync(join(home, '.gemini')), false);
+    assert.equal(existsSync(join(home, '.claude/skills/shakedown')), true);
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 

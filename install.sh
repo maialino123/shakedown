@@ -54,6 +54,12 @@ try {
   const source = join(process.env.SOURCE_DIR, 'skill/shakedown'), stampFile = join(canonical, 'install-stamp.json');
   const previous = join(target, '.agents/skills/testpilot');
   if (exists(previous)) console.log(`Notice: an older Testpilot install remains at ${previous}; it is left in place. Remove it, its .claude/.omp skill links and testpilot-* role agents after migrating.`);
+  // Antigravity paths (experimental) are written in either scope only when the user's
+  // ~/.gemini and ~/.gemini/config are real directories; a symlinked or missing config
+  // (for example one managed by dotfiles) is never created or written through.
+  const realDirectory = path => { try { return exists(path) && lstatSync(path).isDirectory() && !lstatSync(path).isSymbolicLink(); } catch { return false; } };
+  const antigravity = !!process.env.HOME && realDirectory(join(process.env.HOME, '.gemini')) && realDirectory(join(process.env.HOME, '.gemini/config'));
+  if (!antigravity) console.log('Notice: Antigravity paths skipped: ~/.gemini/config is missing or is not a real directory.');
   const desired = tree(source);
   const pkg = JSON.parse(readFileSync(join(source, 'package.json')));
   const lock = JSON.parse(readFileSync(join(source, 'package-lock.json')));
@@ -82,7 +88,8 @@ try {
   // Runtimes this installer wires up besides the canonical Codex copy: each gets a skill link
   // and one rendered role agent per template. Role agents declare their own tools and tier
   // model, so delegation keeps working when a session gives generic agents no tools.
-  const wired = ['claude', 'omp'];
+  // A project-scope Antigravity install reads the canonical copy, so it adds no link there.
+  const wired = antigravity ? ['claude', 'omp', 'antigravity'] : ['claude', 'omp'];
   const links = [...new Set(wired.map(id => RUNTIMES[id].skillPaths[scope]))].filter(rel => join(target, rel) !== canonical);
   const agentDirs = Object.fromEntries(wired.filter(id => RUNTIMES[id].agentDirs).map(id => [id, RUNTIMES[id].agentDirs[scope]]));
   const agents = {}, templates = join(source, 'templates/agents');
@@ -199,7 +206,7 @@ try {
     }
     for (const entry of journal) if (!entry.permanent) rmSync(entry.destination, { recursive: true, force: true });
     if (backupCreated && !journal.some(entry => entry.permanent)) rmSync(backup, { recursive: true, force: true });
-    console.log(`Scope: ${user ? 'user' : 'project'}\nCodex: ${canonical}\nClaude: ${join(target, RUNTIMES.claude.skillPaths[scope])}\nomp: ${join(target, RUNTIMES.omp.skillPaths[scope])}\nRole agents: ${Object.values(agentDirs).map(dir => join(target, dir)).join(', ')}\nBrowser command: ${join(canonical, 'scripts/ab')}\nBrowser: ${foundBrowser}; cache: ${browserCache}`);
+    console.log(`Scope: ${user ? 'user' : 'project'}\nCodex: ${canonical}\nClaude: ${join(target, RUNTIMES.claude.skillPaths[scope])}\nomp: ${join(target, RUNTIMES.omp.skillPaths[scope])}${antigravity ? `\nAntigravity (experimental; symlink discovery unverified): ${join(target, RUNTIMES.antigravity.skillPaths[scope])}` : ''}\nRole agents: ${Object.values(agentDirs).map(dir => join(target, dir)).join(', ')}\nBrowser command: ${join(canonical, 'scripts/ab')}\nBrowser: ${foundBrowser}; cache: ${browserCache}`);
     console.log('For --codify, obtain approval before adding a Playwright runner to the product project.');
     console.log('shakedown installed');
   } finally { if (staged && exists(stage)) rmSync(stage, { recursive: true, force: true }); }
