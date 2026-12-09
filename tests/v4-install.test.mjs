@@ -223,3 +223,25 @@ test('edits during provisioning are protected or persistently backed up with for
     assert.equal(readFileSync(join(project, backup, '.claude__agents__shakedown-tester.md'), 'utf8'), 'concurrent edit');
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
+
+test('installer accepts the newest installed Chrome for Testing build', { timeout: 120000 }, () => {
+  const root = mkdtempSync(join(tmpdir(), 'shakedown browser build '));
+  try {
+    const home = join(root, 'home'), project = join(root, 'project');
+    mkdirSync(home); mkdirSync(project);
+    const cache = join(home, '.agent-browser/browsers');
+    // agent-browser launches the first chrome-* directory in descending name order; a build
+    // without an executable is not usable, so the newest usable one here is 160.
+    for (const [build, usable] of [['chrome-153.0.8010.36', true], ['chrome-160.0.0.0', true], ['chrome-170.0.0.0', false]]) {
+      mkdirSync(join(cache, build), { recursive: true });
+      if (usable) writeFileSync(join(cache, build, 'chrome'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
+    }
+    // Never download a real browser here: stand in for `scripts/ab install` and record the call.
+    const hook = join(root, 'no-browser-install.cjs');
+    writeFileSync(hook, `const cp = require('node:child_process'); const original = cp.spawnSync; cp.spawnSync = function (cmd, args) { if (String(cmd).endsWith('/scripts/ab') && args[0] === 'install') { console.log('unexpected browser install'); return { status: 0 }; } return original.apply(this, arguments); }; require('node:module').syncBuiltinESMExports();\n`);
+    const result = spawnSync('bash', [fileURLToPath(new URL('../install.sh', import.meta.url)), project], { env: { ...process.env, HOME: home, NODE_OPTIONS: `--require="${hook}"` }, encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /Skipped browser install: chrome-160\.0\.0\.0/);
+    assert.doesNotMatch(result.stdout, /unexpected browser install/);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});

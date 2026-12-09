@@ -195,7 +195,7 @@ Shakedown 5.0.0 is the public release of the private Testpilot 4.8.1 skill under
 npm test
 ```
 
-Real-browser tests run when the skill's dependencies and Chrome for Testing 158 are installed (`skill/shakedown/scripts/ab install`) and skip otherwise; set `SHAKEDOWN_BROWSER=1` to require them. The Playwright codification proof additionally needs `npm ci` in `fixture/vision`.
+Real-browser tests run when the skill's dependencies and any Chrome for Testing build are installed (`skill/shakedown/scripts/ab install`) and skip otherwise; set `SHAKEDOWN_BROWSER=1` to require them. The Playwright codification proof additionally needs `npm ci` in `fixture/vision`.
 
 ## License
 

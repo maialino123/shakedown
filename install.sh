@@ -131,7 +131,8 @@ try {
   const browserCache = join(process.env.HOME || target, '.agent-browser', 'browsers');
   function browser() {
     if (!exists(browserCache)) return null;
-    for (const name of readdirSync(browserCache).filter(n => n === 'chrome-158.0.8127.88')) {
+    // agent-browser launches the first chrome-* build in descending name order; accept that same build.
+    for (const name of readdirSync(browserCache).filter(n => n.startsWith('chrome-')).sort().reverse()) {
       for (const executable of ['chrome', 'chrome-linux64/chrome', 'chrome-win64/chrome.exe', 'Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing', 'chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing', 'chrome-mac-x64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing']) {
         const path = join(browserCache, name, executable);
         try { accessSync(path, constants.X_OK); return name; } catch {}
