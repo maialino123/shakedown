@@ -11,6 +11,10 @@ Shakedown is an evidence-first product QA skill for coding agents (Claude Code, 
 
 A report shows what was checked and how, with evidence, and what was blocked or left out. Shakedown is not a generic browser-automation tool, a test-suite runner, or an accuracy guarantee.
 
+[![Shakedown on a live 3D site: a real recording of Hearth and the findings from the run, 42 seconds](site/public/showcase/hearth-demo-poster.jpg)](https://maialino123.github.io/shakedown/showcase/hearth/)
+
+A 42-second film of one `explore` run on a live WebGL site: 34 checks across desktop and phone, 5 confirmed findings, each with evidence. [Watch it and read the run summary](https://maialino123.github.io/shakedown/showcase/hearth/).
+
 Current version: **5.1.0** ([CHANGELOG](CHANGELOG.md)).
 
 Verified on macOS (arm64) and in CI on Ubuntu 24.04. Windows is unverified.
