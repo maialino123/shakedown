@@ -13,7 +13,7 @@ sidebar:
 6. The tester runs every locked cell, captures evidence and reviews each screen. Statuses are `passed`, `failed`, `blocked` and `untested`; blocked is never a pass.
 7. Confirmed defects go to the verifier, then the report is validated and rendered. Read `report.md`; open the cited evidence for anything you want to check.
 
-The examples on these pages use `/shakedown`, the name an `install.sh` install gives the skill. If you installed through the Claude Code plugin, the command carries the plugin prefix: `/shakedown:shakedown pr` instead of `/shakedown pr` (to be confirmed on the first real install).
+The examples on these pages use `/shakedown`, the name an `install.sh` install gives the skill. If you installed through the Claude Code plugin, the command carries the plugin prefix: `/shakedown:shakedown pr` instead of `/shakedown pr`.
 
 What each run leaves behind is listed in [What a run writes](/shakedown/reference/run-directory/).
 
