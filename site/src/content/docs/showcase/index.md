@@ -1,11 +1,13 @@
 ---
 title: Showcase
 description: Published Shakedown runs on real products, and what each case will contain.
+sidebar:
+  order: 0
 ---
 
-No case is published yet.
+One run is published so far: [Hearth, a live 3D site](/shakedown/showcase/hearth/), a summary and short film of an `explore` run on a deployed WebGL site. Its full report stays with the product's private repository, so it is not yet a complete case in the format below.
 
-The cases planned for publication are:
+The complete cases planned for publication are:
 
 - the sample app;
 - Toolshop;
