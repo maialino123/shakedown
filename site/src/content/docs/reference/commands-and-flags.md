@@ -20,4 +20,4 @@ sidebar:
 | Figma frame link | Opts into read-only Figma MCP design conformance against a spec you accept. |
 | `--tester-model`, `--scenario-model`, `--verifier-model MODEL` | Per-run model preference for one role; see [Configuration](/shakedown/reference/configuration/). |
 
-Through the Claude Code plugin, `/shakedown` carries the plugin prefix: `/shakedown:shakedown` (to be confirmed on the first real install).
+Through the Claude Code plugin, `/shakedown` carries the plugin prefix: `/shakedown:shakedown`.

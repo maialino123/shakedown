@@ -41,14 +41,32 @@ Antigravity support is experimental: no complete run has been recorded yet.
 
 ### Codex and omp
 
+Clone the repository:
+
 ```sh
 git clone https://github.com/maialino123/shakedown.git
 cd shakedown
-./install.sh /absolute/path/to/your-project   # one project
-./install.sh --user                           # every project for this user
 ```
 
-Plugins install from the repository's default branch. Claude Code updates an installed plugin when the version in its manifest changes and you update the plugin, or turn on automatic updates. After the plugin is updated, `doctor` may report missing dependencies again; run `--fix` again after you agree. Installed with `install.sh`, the skill runs as `/shakedown`; through the Claude Code plugin it runs as `/shakedown:shakedown` (to be confirmed on the first real install). On first use the skill runs `doctor` and asks you before it runs `--fix`; to check by hand, run `node <skill-dir>/scripts/doctor.mjs`. Details for each runtime: [Install](https://maialino123.github.io/shakedown/get-started/install/).
+Then install for one project:
+
+```sh
+./install.sh /absolute/path/to/your-project
+```
+
+or for every project of your user:
+
+```sh
+./install.sh --user
+```
+
+### Command name, setup check and updates
+
+- **Command name:** through the Claude Code plugin the skill runs as `/shakedown:shakedown`; installed with `install.sh` it runs as `/shakedown`.
+- **Setup check:** on first use the skill runs `doctor` and asks you before it runs `--fix`. To check by hand, run `node <skill-dir>/scripts/doctor.mjs`.
+- **Updates:** plugins install from the repository's default branch. Claude Code updates an installed plugin when its manifest version changes and you update the plugin, or turn on automatic updates. After an update, `doctor` may report missing dependencies again; run `--fix` again after you agree.
+
+Details for each runtime: [Install](https://maialino123.github.io/shakedown/get-started/install/).
 
 ## Quick start
 
